@@ -512,7 +512,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f6bfdbcb316ed242b30a8798c9eb853, type: 3}
   m_Name: KHRSimpleControllerProfile Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.KHRSimpleControllerProfile
-  m_enabled: 1
+  m_enabled: 0
   nameUi: Khronos Simple Controller Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.khrsimpleprofile
@@ -583,32 +583,32 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: 2591025090544176115}
-  - {fileID: 1390172669315307447}
-  - {fileID: 8113121594282430872}
-  - {fileID: -2568532561031928630}
-  - {fileID: 7791479103845669107}
-  - {fileID: 5110145981142674053}
   - {fileID: -7064767104790710162}
-  - {fileID: -2563309646461547364}
-  - {fileID: -6559755303719741086}
-  - {fileID: 1055186257447916160}
-  - {fileID: -4432319292396328151}
-  - {fileID: -1545048068539487477}
-  - {fileID: -3067463157167986785}
-  - {fileID: -7196794788686523005}
+  - {fileID: 8113121594282430872}
+  - {fileID: 5110145981142674053}
   - {fileID: -1379750140376061360}
-  - {fileID: 160675390901784285}
-  - {fileID: 4122385468024214926}
-  - {fileID: 7136585023256205561}
-  - {fileID: 2285183509944405623}
   - {fileID: -177205407567590718}
-  - {fileID: -2644259153244159617}
-  - {fileID: 8618843297341788020}
-  - {fileID: -3850563041368014853}
-  - {fileID: -8026086945170091946}
-  - {fileID: -2981941014347467448}
+  - {fileID: 7791479103845669107}
+  - {fileID: -6559755303719741086}
+  - {fileID: 2285183509944405623}
   - {fileID: 7838078118662534458}
+  - {fileID: -2981941014347467448}
+  - {fileID: 1055186257447916160}
+  - {fileID: -2563309646461547364}
+  - {fileID: 7136585023256205561}
+  - {fileID: -8026086945170091946}
+  - {fileID: -3067463157167986785}
+  - {fileID: -1545048068539487477}
+  - {fileID: 8618843297341788020}
+  - {fileID: -2644259153244159617}
+  - {fileID: 160675390901784285}
+  - {fileID: 1390172669315307447}
+  - {fileID: -4432319292396328151}
+  - {fileID: -7196794788686523005}
+  - {fileID: 2591025090544176115}
+  - {fileID: -2568532561031928630}
+  - {fileID: 4122385468024214926}
+  - {fileID: -3850563041368014853}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0

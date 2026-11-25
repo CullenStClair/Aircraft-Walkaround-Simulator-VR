@@ -5,21 +5,11 @@ using UnityEngine;
 public class InspectionPoint : MonoBehaviour
 {
     [SerializeField] private InspectionItem item;
-    [SerializeField] private Renderer markerRenderer;
-    [SerializeField] private Color completedColor = Color.green;
 
     public InspectionItem Item => item;
     public bool IsComplete { get; private set; }
 
     public event Action<InspectionPoint> Completed;
-
-    private Color originalColor;
-
-    private void Awake()
-    {
-        if (markerRenderer != null)
-            originalColor = markerRenderer.material.color;
-    }
 
     public void ConfirmInspection()
     {
@@ -27,9 +17,6 @@ public class InspectionPoint : MonoBehaviour
             return;
 
         IsComplete = true;
-
-        if (markerRenderer != null)
-            markerRenderer.material.color = completedColor;
 
         Debug.Log($"Completed: {item.title}");
 
@@ -39,8 +26,5 @@ public class InspectionPoint : MonoBehaviour
     public void ResetInspection()
     {
         IsComplete = false;
-
-        if (markerRenderer != null)
-            markerRenderer.material.color = originalColor;
     }
 }

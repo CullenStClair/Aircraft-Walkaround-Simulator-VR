@@ -1,13 +1,36 @@
 
+using System;
 using UnityEngine;
 
 public class InspectionManager : MonoBehaviour
 {
     [SerializeField] private InspectionPoint[] inspectionPoints;
 
+    public InspectionPoint[] InspectionPoints => inspectionPoints;
+    public int CompletedCount { get; private set; }
+    public int TotalCount { get; private set; }
+
+    public event Action<int, int> ProgressChanged;
+    public event Action SessionCompleted;
+
     private void Start()
     {
-        int total = 0;
+        StartSession();
+    }
+
+    public void StartSession()
+    {
+        UnsubscribeFromInspectionPoints();
+
+        CompletedCount = 0;
+        TotalCount = 0;
+
+        if (inspectionPoints == null)
+        {
+            Debug.LogWarning("Inspection started without any inspection points.");
+            ProgressChanged?.Invoke(CompletedCount, TotalCount);
+            return;
+        }
 
         foreach (var point in inspectionPoints)
         {
@@ -15,35 +38,72 @@ public class InspectionManager : MonoBehaviour
 
             point.ResetInspection();
             point.Completed += OnInspectionCompleted;
-            total++;
+            TotalCount++;
         }
 
-        Debug.Log($"Inspection started: 0/{total}");
+        Debug.Log($"Inspection started: 0/{TotalCount}");
+        ProgressChanged?.Invoke(CompletedCount, TotalCount);
+    }
+
+    public bool ConfirmInspection(InspectionItem item)
+    {
+        if (item == null || inspectionPoints == null)
+            return false;
+
+        foreach (var point in inspectionPoints)
+        {
+            if (point == null || point.Item != item)
+                continue;
+
+            bool wasComplete = point.IsComplete;
+            point.ConfirmInspection();
+            return !wasComplete && point.IsComplete;
+        }
+
+        return false;
     }
 
     private void OnInspectionCompleted(InspectionPoint point)
     {
-        int completed = 0;
-        int total = 0;
+        CompletedCount = 0;
+        TotalCount = 0;
+
+        if (inspectionPoints == null)
+        {
+            ProgressChanged?.Invoke(CompletedCount, TotalCount);
+            return;
+        }
 
         foreach (var p in inspectionPoints)
         {
             if (p == null) continue;
 
-            total++;
+            TotalCount++;
 
             if (p.IsComplete)
-                completed++;
+                CompletedCount++;
         }
 
-        Debug.Log($"Inspection progress: {completed}/{total}");
+        Debug.Log($"Inspection progress: {CompletedCount}/{TotalCount}");
+        ProgressChanged?.Invoke(CompletedCount, TotalCount);
 
-        if (total > 0 && completed == total)
+        if (TotalCount > 0 && CompletedCount == TotalCount)
+        {
             Debug.Log("All inspection items completed!");
+            SessionCompleted?.Invoke();
+        }
     }
 
     private void OnDestroy()
     {
+        UnsubscribeFromInspectionPoints();
+    }
+
+    private void UnsubscribeFromInspectionPoints()
+    {
+        if (inspectionPoints == null)
+            return;
+
         foreach (var point in inspectionPoints)
         {
             if (point != null)

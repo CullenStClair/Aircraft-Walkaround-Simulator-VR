@@ -17,8 +17,7 @@ namespace MCPForUnity.Editor.Tools.Cameras
             var go = CameraHelpers.FindTargetGameObject(@params);
             if (go == null) return new ErrorResponse("Target Camera not found.");
 
-            var cam = go.GetComponent<UnityEngine.Camera>();
-            if (cam == null) return new ErrorResponse($"No Camera component on '{go.name}'.");
+            if (!go.TryGetComponent<UnityEngine.Camera>(out var cam)) return new ErrorResponse($"No Camera component on '{go.name}'.");
 
             var props = CameraHelpers.ExtractProperties(@params) ?? new JObject();
             var lookAtToken = props["lookAt"] ?? props["look_at"] ?? props["follow"];
@@ -46,8 +45,7 @@ namespace MCPForUnity.Editor.Tools.Cameras
             var go = CameraHelpers.FindTargetGameObject(@params);
             if (go == null) return new ErrorResponse("Target Camera not found.");
 
-            var cam = go.GetComponent<UnityEngine.Camera>();
-            if (cam == null) return new ErrorResponse($"No Camera component on '{go.name}'.");
+            if (!go.TryGetComponent<UnityEngine.Camera>(out var cam)) return new ErrorResponse($"No Camera component on '{go.name}'.");
 
             var props = CameraHelpers.ExtractProperties(@params) ?? new JObject();
             Undo.RecordObject(cam, "Set Camera Lens");
@@ -75,8 +73,7 @@ namespace MCPForUnity.Editor.Tools.Cameras
             var go = CameraHelpers.FindTargetGameObject(@params);
             if (go == null) return new ErrorResponse("Target Camera not found.");
 
-            var cam = go.GetComponent<UnityEngine.Camera>();
-            if (cam == null) return new ErrorResponse($"No Camera component on '{go.name}'.");
+            if (!go.TryGetComponent<UnityEngine.Camera>(out var cam)) return new ErrorResponse($"No Camera component on '{go.name}'.");
 
             var props = CameraHelpers.ExtractProperties(@params) ?? new JObject();
             float depth = ParamCoercion.CoerceFloat(props["priority"], cam.depth);

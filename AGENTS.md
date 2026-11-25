@@ -1,7 +1,7 @@
 
 # Aircraft Walkaround Simulator — Agent Instructions
 
-This repository contains a Unity 6 PC VR training simulator
+This repository contains a Unity 6 (URP) PC VR training simulator
 for Boeing 737-800 exterior walkaround inspections.
 
 ## Read before working
@@ -27,11 +27,10 @@ for Boeing 737-800 exterior walkaround inspections.
 
 ## Working with Unity
 
-- Use the available Unity MCP tools for Editor inspection,
-  scene modifications, and validation when appropriate.
+- Use the available Unity MCP tools for Editor interaction when appropriate, but not for tasks easily and safely completed by reading and manipulating project files directly.
 - Check compilation and Unity Console errors after changes.
-- Test in Play mode when possible.
-- Identify any testing requiring the human developer.
+- Use Play mode for agentic testing as needed.
+- Identify any Play mode testing requiring the human developer.
 - Do not claim unverified functionality works.
 
 ## Session workflow

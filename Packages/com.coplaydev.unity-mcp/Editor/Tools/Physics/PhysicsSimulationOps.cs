@@ -81,8 +81,7 @@ namespace MCPForUnity.Editor.Tools.Physics
 
             if (dimension == "2d")
             {
-                var rb2d = go.GetComponent<Rigidbody2D>();
-                if (rb2d != null)
+                if (go.TryGetComponent<Rigidbody2D>(out var rb2d))
                 {
                     results.Add(new
                     {
@@ -100,8 +99,7 @@ namespace MCPForUnity.Editor.Tools.Physics
             }
             else
             {
-                var rb = go.GetComponent<Rigidbody>();
-                if (rb != null)
+                if (go.TryGetComponent<Rigidbody>(out var rb))
                 {
                     results.Add(new
                     {

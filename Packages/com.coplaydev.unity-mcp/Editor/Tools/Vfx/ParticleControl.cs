@@ -52,8 +52,7 @@ namespace MCPForUnity.Editor.Tools.Vfx
                 go.transform.localScale = ManageVfxCommon.ParseVector3(@params["scale"]);
             }
 
-            var ps = go.GetComponent<ParticleSystem>();
-            if (ps == null)
+            if (!go.TryGetComponent<ParticleSystem>(out var ps))
             {
                 ps = go.AddComponent<ParticleSystem>();
                 addedParticleSystem = true;
@@ -62,8 +61,7 @@ namespace MCPForUnity.Editor.Tools.Vfx
                 RendererHelpers.SetSensibleParticleDefaults(ps);
             }
 
-            var renderer = go.GetComponent<ParticleSystemRenderer>();
-            if (renderer != null)
+            if (go.TryGetComponent<ParticleSystemRenderer>(out var renderer))
             {
                 RendererHelpers.EnsureMaterial(renderer);
             }

@@ -105,9 +105,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
 
             m_CombinedTransform = new GameObject("[Dynamic Move Provider] Combined Forward Source").transform;
             m_CombinedTransform.SetParent(transform, false);
-            m_CombinedTransform.localPosition = Vector3.zero;
-            m_CombinedTransform.localRotation = Quaternion.identity;
-
+            m_CombinedTransform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             forwardSource = m_CombinedTransform;
         }
 

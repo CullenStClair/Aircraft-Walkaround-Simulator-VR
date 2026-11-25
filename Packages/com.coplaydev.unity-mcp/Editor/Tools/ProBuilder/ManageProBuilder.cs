@@ -2104,8 +2104,7 @@ namespace MCPForUnity.Editor.Tools.ProBuilder
             // Before RefreshMesh, compact renderer materials to only those referenced by faces.
             // ProBuilder's SetMaterial adds new materials to the renderer array but doesn't
             // remove unused ones, causing "more materials than submeshes" warnings.
-            var meshRenderer = pbMesh.gameObject.GetComponent<MeshRenderer>();
-            if (meshRenderer != null)
+            if (pbMesh.gameObject.TryGetComponent<MeshRenderer>(out var meshRenderer))
             {
                 var allFacesList = (System.Collections.IList)GetFacesArray(pbMesh);
                 var submeshIndexProp = _faceType.GetProperty("submeshIndex");

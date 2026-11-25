@@ -344,8 +344,7 @@ namespace MCPForUnity.Editor.Tools.Animation
                 return new { success = false, message = $"AnimationClip not found at '{clipPath}'" };
 
             // Try legacy Animation component first
-            var legacyAnim = go.GetComponent<UnityEngine.Animation>();
-            if (legacyAnim != null)
+            if (go.TryGetComponent<UnityEngine.Animation>(out var legacyAnim))
             {
                 var wasLegacy = clip.legacy;
                 SetupLegacyClip(clip);
@@ -375,8 +374,7 @@ namespace MCPForUnity.Editor.Tools.Animation
             }
 
             // Add Animation component if no Animator or Animation exists
-            var animator = go.GetComponent<Animator>();
-            if (animator == null)
+            if (!go.TryGetComponent<Animator>(out var animator))
             {
                 var wasLegacy = clip.legacy;
                 SetupLegacyClip(clip);

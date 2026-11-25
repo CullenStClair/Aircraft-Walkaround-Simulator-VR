@@ -1027,6 +1027,7 @@ GameObject:
   - component: {fileID: 862562323}
   - component: {fileID: 862562327}
   - component: {fileID: 862562322}
+  - component: {fileID: 862562328}
   m_Layer: 5
   m_Name: ChecklistCanvas
   m_TagString: Untagged
@@ -1125,15 +1126,15 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 862562321}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 2.541}
-  m_LocalScale: {x: 0.001, y: 0.001, z: 0.001}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.000407, y: 0.000407, z: 0.000407}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0.854}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 500, y: 700}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &862562327
@@ -1149,6 +1150,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChecklistUI
   inspectionManager: {fileID: 523405544}
+--- !u!114 &862562328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862562321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c5dbf3c98c14a14aa8b5d4d8d4e52a1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HandheldClipboard
+  clipboardModel: {fileID: 919132149155446097, guid: 289d0847d17764e4a8243b9d99f5fc16, type: 3}
+  leftHandName: Left Hand
+  leftHandTrackingPoseName: L_Palm
+  leftControllerName: Left Controller
+  physicalWidthMeters: 0.24
+  physicalHeightMeters: 0.34
+  localPosition: {x: 0, y: 0, z: 0.012}
+  localEulerAngles: {x: 0, y: 0, z: 0}
+  modelLocalEulerAngles: {x: 90, y: 0, z: 180}
+  modelLocalPosition: {x: 0, y: 0.05, z: 0.015}
+  canvasWidthMeters: 0.215
+  canvasHeightMeters: 0.285
+  positionSmoothTime: 0.06
+  rotationSmoothTime: 0.08
+  leftControllerOpacity: 0.2
 --- !u!1 &863798687 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1939748086372644974, guid: a44f456f4c1e05f4e9551dcc69475bc6, type: 3}

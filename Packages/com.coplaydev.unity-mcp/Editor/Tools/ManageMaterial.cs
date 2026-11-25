@@ -215,8 +215,7 @@ namespace MCPForUnity.Editor.Tools
                 return new ErrorResponse($"Could not find target GameObject: {target}");
             }
 
-            Renderer renderer = go.GetComponent<Renderer>();
-            if (renderer == null)
+            if (!go.TryGetComponent<Renderer>(out var renderer))
             {
                 return new ErrorResponse($"GameObject {go.name} has no Renderer component");
             }
@@ -280,8 +279,7 @@ namespace MCPForUnity.Editor.Tools
                 return new ErrorResponse($"Could not find target GameObject: {target}");
             }
 
-            Renderer renderer = go.GetComponent<Renderer>();
-            if (renderer == null)
+            if (!go.TryGetComponent<Renderer>(out var renderer))
             {
                 return new ErrorResponse($"GameObject {go.name} has no Renderer component");
             }

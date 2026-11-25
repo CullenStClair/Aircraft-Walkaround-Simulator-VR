@@ -103,8 +103,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             if (go == null)
                 return new ErrorResponse($"GameObject '{target}' not found.");
 
-            var probe = go.GetComponent<ReflectionProbe>();
-            if (probe == null)
+            if (!go.TryGetComponent<ReflectionProbe>(out var probe))
                 return new ErrorResponse($"GameObject '{go.name}' does not have a ReflectionProbe component.");
 
             string dir = "Assets/Lightmaps";
@@ -352,8 +351,7 @@ namespace MCPForUnity.Editor.Tools.Graphics
             if (go == null)
                 return new ErrorResponse($"GameObject '{target}' not found.");
 
-            var probeGroup = go.GetComponent<LightProbeGroup>();
-            if (probeGroup == null)
+            if (!go.TryGetComponent<LightProbeGroup>(out var probeGroup))
                 return new ErrorResponse($"GameObject '{go.name}' does not have a LightProbeGroup component.");
 
             var positionsToken = p.GetRaw("positions") as JArray;

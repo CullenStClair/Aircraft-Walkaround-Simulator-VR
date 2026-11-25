@@ -397,8 +397,7 @@ namespace MCPForUnity.Editor.Tools.Animation
             if (go == null)
                 return new { success = false, message = "Target GameObject not found" };
 
-            var animator = go.GetComponent<Animator>();
-            if (animator == null)
+            if (!go.TryGetComponent<Animator>(out var animator))
             {
                 Undo.RecordObject(go, "Add Animator Component");
                 animator = Undo.AddComponent<Animator>(go);

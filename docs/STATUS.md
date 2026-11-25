@@ -210,7 +210,7 @@ The checklist replacement is working, so the temporary sphere interaction was re
 
 ### Milestone C — Physical handheld clipboard
 
-**Status: Next.**
+**Status: Implemented and verified in Unity Play mode.**
 
 After the dynamic checklist UI works:
 
@@ -221,6 +221,31 @@ After the dynamic checklist UI works:
 - Implement comfortable navigation and confirmation controls.
 - Ensure the clipboard works alongside locomotion and other XR interactions.
 - Preserve right-hand availability for the future flashlight.
+
+The current implementation adds `HandheldClipboard` to the existing checklist
+canvas. At runtime it follows the XR rig's active left-palm pose in hand mode,
+instantiates `Assets/Art/Clipboard/ClipBoard.fbx`, fits the model to a
+0.24 m x 0.34 m physical clipboard envelope, and places the dynamic checklist
+surface on the clipboard face. The existing inspection manager and checklist
+UI remain the source of checklist state and interaction.
+
+The imported FBX root reference uses its actual local file ID and is rotated
+onto the world-space canvas plane before fitting. The canvas remains at its
+own physical UI scale while the model uses an inverse-scale visual root, so
+the clipboard is approximately 0.24 m x 0.34 m rather than inheriting the
+canvas scale. The model is flipped so the page and metal clip face the player,
+and its imported origin is offset so the page is centered beneath the UI
+instead of placing the UI over the clip. The scene-root anchor follows the
+active left palm joint in hand mode and falls back to the left-controller pose
+in controller mode, with short position and rotation smoothing to reduce
+tracking jitter. The model depth offset keeps the world-space canvas close to
+the clipboard page, and the left controller visual is faded to 15% opacity so
+it does not obscure the clipboard.
+
+Unity Play mode verification confirmed the model is instantiated, the canvas
+and model remain active in both controller and hand pose tests, the canvas
+stays close to the page, the clipboard follows a moved palm pose, and no
+clipboard errors or InvalidCastException are emitted.
 
 ## 6. Later Milestones
 
@@ -239,7 +264,7 @@ Refer to `docs/PROJECT.md` for detailed long-term requirements.
 
 ## 7. Known Limitations and Outstanding Work
 
-- A physical clipboard has not yet been implemented.
+- Physical clipboard runtime integration is verified in Play mode.
 - The nose-gear inspection point is retained as a non-visible spatial anchor without active sphere interaction.
 - Current inspection data is only prototype content.
 - Authoritative Boeing 737-800 inspection checklist content has not yet been fully incorporated or validated.
@@ -250,7 +275,7 @@ The existing XR foundation and aircraft setup should remain unchanged unless a s
 ## 8. Verification Status
 
 | System | Status |
-|---|---|
+| --- | --- |
 | PC VR / OpenXR | Tested |
 | Headset and controller tracking | Tested |
 | Object interaction | Tested |
@@ -258,7 +283,7 @@ The existing XR foundation and aircraft setup should remain unchanged unless a s
 | Aircraft model and colliders | Tested |
 | Basic inspection completion | Tested |
 | Dynamic checklist UI | Working and tested in Play mode |
-| Handheld clipboard | Not implemented |
+| Handheld clipboard | Working and tested in Play mode |
 | Aircraft highlighting | Not implemented |
 | Ground route guidance | Not implemented |
 | Flashlight | Not implemented |
@@ -273,18 +298,18 @@ For the next development session:
 1. Read `AGENTS.md` and `docs/PROJECT.md`.
 2. Inspect existing Unity scenes, scripts, assets, and XR UI components.
 3. Preserve all established working functionality.
-4. Focus on **Milestone C: Physical handheld clipboard**.
+4. Focus on the next incomplete milestone: **Inspection highlighting**.
 5. Make incremental changes and verify compilation and runtime behavior.
 6. Avoid implementing unrelated features prematurely.
 7. Update this document after completing and validating the next milestone.
 
-When updating this file:
+When updating this file after completing and validating a milestone:
 
 - Move completed work into the appropriate completed section.
 - Record new limitations or known issues.
 - Update verification results accurately.
 - Identify the next logical development milestone.
 - Remove outdated implementation notes.
-- Keep the document concise and useful for future agent sessions.
+- Keep the document concise and useful for future agent sessions, including by compacting now-unnecessary details of previously-completed milestones.
 
 Do not record planned or untested functionality as successfully implemented.

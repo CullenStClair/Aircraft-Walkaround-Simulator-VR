@@ -368,8 +368,7 @@ namespace MCPForUnity.Editor.Tools
             Undo.RecordObject(go, "Attach UIDocument");
 
             // Add or get UIDocument component
-            var uiDoc = go.GetComponent<UIDocument>();
-            if (uiDoc == null)
+            if (!go.TryGetComponent<UIDocument>(out var uiDoc))
             {
                 uiDoc = Undo.AddComponent<UIDocument>(go);
             }
@@ -721,8 +720,7 @@ namespace MCPForUnity.Editor.Tools
                 return new ErrorResponse($"Could not find target GameObject: {target}");
             }
 
-            var uiDoc = go.GetComponent<UIDocument>();
-            if (uiDoc == null)
+            if (!go.TryGetComponent<UIDocument>(out var uiDoc))
             {
                 return new ErrorResponse($"GameObject {go.name} has no UIDocument component.");
             }
@@ -1401,8 +1399,7 @@ namespace MCPForUnity.Editor.Tools
                 return new ErrorResponse($"Could not find target GameObject: {target}");
             }
 
-            var uiDoc = go.GetComponent<UIDocument>();
-            if (uiDoc == null)
+            if (!go.TryGetComponent<UIDocument>(out var uiDoc))
             {
                 return new ErrorResponse($"GameObject '{go.name}' has no UIDocument component.");
             }
@@ -1445,8 +1442,7 @@ namespace MCPForUnity.Editor.Tools
                 return new ErrorResponse($"Could not find target GameObject: {target}");
             }
 
-            var uiDoc = go.GetComponent<UIDocument>();
-            if (uiDoc == null)
+            if (!go.TryGetComponent<UIDocument>(out var uiDoc))
             {
                 return new ErrorResponse($"GameObject '{go.name}' has no UIDocument component.");
             }

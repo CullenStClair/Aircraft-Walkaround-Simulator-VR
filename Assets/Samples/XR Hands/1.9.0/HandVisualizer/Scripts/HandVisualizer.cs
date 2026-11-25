@@ -419,11 +419,8 @@ namespace UnityEngine.XR.Hands.Samples.VisualizerSample
                 m_HandRoot = isSceneObject ? meshPrefab : Instantiate(meshPrefab, parent);
                 m_HandRoot.SetActive(false); // Deactivate so that added components do not run OnEnable before they are finished being set up
 
-                m_HandRoot.transform.localPosition = Vector3.zero;
-                m_HandRoot.transform.localRotation = Quaternion.identity;
-
-                var handEvents = m_HandRoot.GetComponent<XRHandTrackingEvents>();
-                if (handEvents == null)
+                m_HandRoot.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                if (!m_HandRoot.TryGetComponent<XRHandTrackingEvents>(out var handEvents))
                 {
                     handEvents = m_HandRoot.AddComponent<XRHandTrackingEvents>();
                     handEvents.updateType = XRHandTrackingEvents.UpdateTypes.Dynamic;
@@ -452,8 +449,7 @@ namespace UnityEngine.XR.Hands.Samples.VisualizerSample
                         m_MeshController.handMeshRenderer.sharedMaterial = meshMaterial;
                 }
 
-                var skeletonDriver = m_HandRoot.GetComponent<XRHandSkeletonDriver>();
-                if (skeletonDriver == null)
+                if (!m_HandRoot.TryGetComponent<XRHandSkeletonDriver>(out var skeletonDriver))
                 {
                     skeletonDriver = m_HandRoot.AddComponent<XRHandSkeletonDriver>();
                     skeletonDriver.jointTransformReferences = new List<JointToTransformReference>();
@@ -473,8 +469,7 @@ namespace UnityEngine.XR.Hands.Samples.VisualizerSample
 
                 m_DrawJointsParent = new GameObject();
                 m_DrawJointsParent.transform.parent = parent;
-                m_DrawJointsParent.transform.localPosition = Vector3.zero;
-                m_DrawJointsParent.transform.localRotation = Quaternion.identity;
+                m_DrawJointsParent.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 m_DrawJointsParent.name = handedness + "HandDebugDrawJoints";
 
                 for (var i = 0; i < skeletonDriver.jointTransformReferences.Count; i++)
@@ -600,9 +595,7 @@ namespace UnityEngine.XR.Hands.Samples.VisualizerSample
 
                 if (velocityType != VelocityType.None && m_VelocityParents[jointIndex].TryGetComponent<LineRenderer>(out var renderer))
                 {
-                    m_VelocityParents[jointIndex].transform.localPosition = Vector3.zero;
-                    m_VelocityParents[jointIndex].transform.localRotation = Quaternion.identity;
-
+                    m_VelocityParents[jointIndex].transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                     s_LinePointsReuse[0] = s_LinePointsReuse[1] = m_VelocityParents[jointIndex].transform.position;
                     if (velocityType == VelocityType.Linear)
                     {

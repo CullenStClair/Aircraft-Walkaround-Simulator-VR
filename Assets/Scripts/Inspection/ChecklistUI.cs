@@ -7,12 +7,14 @@ public class ChecklistUI : MonoBehaviour
     [SerializeField] private InspectionManager inspectionManager;
 
     private TextMeshProUGUI progressText;
+    private TextMeshProUGUI currentSectionProgressText;
+    private TextMeshProUGUI sectionHeadingText;
     private TextMeshProUGUI itemTitleText;
     private TextMeshProUGUI descriptionText;
-    private TextMeshProUGUI statusText;
     private Button confirmButton;
     private TextMeshProUGUI confirmButtonText;
     private InspectionPoint activePoint;
+    private InspectionSection displayedSection;
 
     private readonly Color panelColor = new(0.035f, 0.055f, 0.08f, 0.96f);
     private readonly Color accentColor = new(0.2f, 0.65f, 1f, 1f);
@@ -29,7 +31,10 @@ public class ChecklistUI : MonoBehaviour
     private void OnEnable()
     {
         if (inspectionManager != null)
+        {
             inspectionManager.ProgressChanged += OnProgressChanged;
+            inspectionManager.ActiveItemChanged += OnActiveItemChanged;
+        }
     }
 
     private void Start()
@@ -40,10 +45,18 @@ public class ChecklistUI : MonoBehaviour
     private void OnDisable()
     {
         if (inspectionManager != null)
+        {
             inspectionManager.ProgressChanged -= OnProgressChanged;
+            inspectionManager.ActiveItemChanged -= OnActiveItemChanged;
+        }
     }
 
     private void OnProgressChanged(int completed, int total)
+    {
+        RefreshUI();
+    }
+
+    private void OnActiveItemChanged(InspectionPoint point)
     {
         RefreshUI();
     }
@@ -61,41 +74,39 @@ public class ChecklistUI : MonoBehaviour
         if (inspectionManager == null || progressText == null)
             return;
 
-        progressText.text = $"Progress: {inspectionManager.CompletedCount}/{inspectionManager.TotalCount}";
-        activePoint = FindNextIncompletePoint();
+        activePoint = inspectionManager.ActivePoint;
+        if (activePoint != null && activePoint.Item != null && activePoint.Item.section != null)
+            displayedSection = activePoint.Item.section;
+
+        int currentSectionCompleted = inspectionManager.GetSectionCompletedCount(displayedSection);
+        int currentSectionTotal = inspectionManager.GetSectionItemCount(displayedSection);
+        progressText.text = $"Sections completed: {inspectionManager.CompletedSectionCount}/{inspectionManager.TotalSectionCount}";
+        currentSectionProgressText.text = $"Items in section: {currentSectionCompleted}/{currentSectionTotal}";
 
         if (activePoint == null)
         {
+            sectionHeadingText.text = "Inspection complete";
             itemTitleText.text = "Inspection complete";
             descriptionText.text = "All checklist items have been confirmed.";
-            statusText.text = "Complete";
-            statusText.color = completedColor;
+            descriptionText.color = completedColor;
+            descriptionText.fontStyle = FontStyles.Italic;
+            descriptionText.alignment = TextAlignmentOptions.BottomLeft;
             confirmButtonText.text = "Completed";
             confirmButton.interactable = false;
             return;
         }
 
         InspectionItem item = activePoint.Item;
+        sectionHeadingText.text = item != null && item.section != null
+            ? item.section.displayName
+            : "Inspection";
         itemTitleText.text = item != null ? item.title : "Unnamed inspection item";
         descriptionText.text = item != null ? item.description : "No description available.";
-        statusText.text = "Not confirmed";
-        statusText.color = Color.white;
+        descriptionText.color = Color.white;
+        descriptionText.fontStyle = FontStyles.Normal;
+        descriptionText.alignment = TextAlignmentOptions.TopLeft;
         confirmButtonText.text = "Confirm inspection";
         confirmButton.interactable = item != null;
-    }
-
-    private InspectionPoint FindNextIncompletePoint()
-    {
-        if (inspectionManager.InspectionPoints == null)
-            return null;
-
-        foreach (var point in inspectionManager.InspectionPoints)
-        {
-            if (point != null && !point.IsComplete)
-                return point;
-        }
-
-        return null;
     }
 
     private void BuildUI()
@@ -104,14 +115,21 @@ public class ChecklistUI : MonoBehaviour
         Image panelImage = root.gameObject.AddComponent<Image>();
         panelImage.color = panelColor;
 
-        CreateText("Checklist", root, new Vector2(0.08f, 0.84f), new Vector2(0.92f, 0.96f), 42, FontStyles.Bold, accentColor);
-        progressText = CreateText("Progress", root, new Vector2(0.08f, 0.74f), new Vector2(0.92f, 0.83f), 28, FontStyles.Normal, Color.white);
-        itemTitleText = CreateText("ItemTitle", root, new Vector2(0.08f, 0.57f), new Vector2(0.92f, 0.70f), 34, FontStyles.Bold, Color.white);
-        descriptionText = CreateText("Description", root, new Vector2(0.08f, 0.38f), new Vector2(0.92f, 0.56f), 26, FontStyles.Normal, Color.white);
+        progressText = CreateText("Progress", root, new Vector2(0.08f, 0.87f), new Vector2(0.92f, 0.93f), 24, FontStyles.Normal, Color.white);
+        currentSectionProgressText = CreateText("CurrentSectionProgress", root, new Vector2(0.08f, 0.80f), new Vector2(0.92f, 0.86f), 22, FontStyles.Normal, Color.white);
+        sectionHeadingText = CreateText("SectionHeading", root, new Vector2(0.08f, 0.73f), new Vector2(0.92f, 0.79f), 24, FontStyles.Bold, accentColor);
+        itemTitleText = CreateText("ItemTitle", root, new Vector2(0.08f, 0.43f), new Vector2(0.92f, 0.71f), 36, FontStyles.Bold, Color.white);
+        itemTitleText.alignment = TextAlignmentOptions.TopLeft;
+        descriptionText = CreateText("Description", root, new Vector2(0.08f, 0.15f), new Vector2(0.92f, 0.41f), 28, FontStyles.Normal, Color.white);
         descriptionText.alignment = TextAlignmentOptions.TopLeft;
-        statusText = CreateText("Status", root, new Vector2(0.08f, 0.27f), new Vector2(0.92f, 0.36f), 24, FontStyles.Italic, Color.white);
 
-        RectTransform buttonTransform = CreateRectTransform("ConfirmButton", root, new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.22f));
+        ConfigureAutoSizing(progressText, 14f, 24f);
+        ConfigureAutoSizing(currentSectionProgressText, 14f, 22f);
+        ConfigureAutoSizing(sectionHeadingText, 14f, 24f);
+        ConfigureAutoSizing(itemTitleText, 14f, 36f);
+        ConfigureAutoSizing(descriptionText, 14f, 28f);
+
+        RectTransform buttonTransform = CreateRectTransform("ConfirmButton", root, new Vector2(0.08f, 0.05f), new Vector2(0.92f, 0.14f));
         Image buttonImage = buttonTransform.gameObject.AddComponent<Image>();
         buttonImage.color = accentColor;
         confirmButton = buttonTransform.gameObject.AddComponent<Button>();
@@ -119,6 +137,15 @@ public class ChecklistUI : MonoBehaviour
         confirmButton.onClick.AddListener(ConfirmActiveItem);
         confirmButtonText = CreateText("ButtonLabel", buttonTransform, Vector2.zero, Vector2.one, 26, FontStyles.Bold, Color.white);
         confirmButtonText.alignment = TextAlignmentOptions.Center;
+    }
+
+    private static void ConfigureAutoSizing(TextMeshProUGUI text, float minimumSize, float maximumSize)
+    {
+        text.enableAutoSizing = true;
+        text.fontSizeMin = minimumSize;
+        text.fontSizeMax = maximumSize;
+        text.textWrappingMode = TextWrappingModes.Normal;
+        text.overflowMode = TextOverflowModes.Masking;
     }
 
     private static RectTransform CreateRectTransform(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax)

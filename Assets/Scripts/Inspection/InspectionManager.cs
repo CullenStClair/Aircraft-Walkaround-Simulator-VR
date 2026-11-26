@@ -1,16 +1,24 @@
-
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class InspectionManager : MonoBehaviour
 {
     [SerializeField] private InspectionPoint[] inspectionPoints;
 
-    public InspectionPoint[] InspectionPoints => inspectionPoints;
+    private readonly List<InspectionPoint> orderedPoints = new();
+    private readonly List<InspectionSection> orderedSections = new();
+    private readonly HashSet<InspectionPoint> completedPoints = new();
+
+    public IReadOnlyList<InspectionPoint> InspectionPoints => orderedPoints;
+    public InspectionPoint ActivePoint { get; private set; }
     public int CompletedCount { get; private set; }
-    public int TotalCount { get; private set; }
+    public int TotalCount => orderedPoints.Count;
+    public int CompletedSectionCount { get; private set; }
+    public int TotalSectionCount => orderedSections.Count;
 
     public event Action<int, int> ProgressChanged;
+    public event Action<InspectionPoint> ActiveItemChanged;
     public event Action SessionCompleted;
 
     private void Start()
@@ -20,94 +28,189 @@ public class InspectionManager : MonoBehaviour
 
     public void StartSession()
     {
-        UnsubscribeFromInspectionPoints();
+        completedPoints.Clear();
+        orderedPoints.Clear();
 
-        CompletedCount = 0;
-        TotalCount = 0;
-
-        if (inspectionPoints == null)
+        if (inspectionPoints != null)
         {
-            Debug.LogWarning("Inspection started without any inspection points.");
-            ProgressChanged?.Invoke(CompletedCount, TotalCount);
-            return;
+            foreach (InspectionPoint point in inspectionPoints)
+            {
+                if (point != null)
+                    orderedPoints.Add(point);
+            }
         }
 
-        foreach (var point in inspectionPoints)
-        {
-            if (point == null) continue;
+        orderedPoints.Sort(ComparePoints);
+        BuildOrderedSections();
+        ValidateConfiguration();
 
-            point.ResetInspection();
-            point.Completed += OnInspectionCompleted;
-            TotalCount++;
-        }
-
+        RecalculateProgress();
+        SetActivePoint(FindNextIncompletePoint());
         Debug.Log($"Inspection started: 0/{TotalCount}");
         ProgressChanged?.Invoke(CompletedCount, TotalCount);
     }
 
+    public void ResetSession()
+    {
+        StartSession();
+    }
+
     public bool ConfirmInspection(InspectionItem item)
     {
-        if (item == null || inspectionPoints == null)
+        if (item == null)
             return false;
 
-        foreach (var point in inspectionPoints)
+        foreach (InspectionPoint point in orderedPoints)
         {
-            if (point == null || point.Item != item)
+            if (point == null || point.Item != item || completedPoints.Contains(point))
                 continue;
 
-            bool wasComplete = point.IsComplete;
-            point.ConfirmInspection();
-            return !wasComplete && point.IsComplete;
+            completedPoints.Add(point);
+            RecalculateProgress();
+            SetActivePoint(FindNextIncompletePoint());
+            ProgressChanged?.Invoke(CompletedCount, TotalCount);
+
+            Debug.Log($"Inspection progress: {CompletedCount}/{TotalCount}");
+            if (TotalCount > 0 && CompletedCount == TotalCount)
+            {
+                Debug.Log("All inspection items completed!");
+                SessionCompleted?.Invoke();
+            }
+
+            return true;
         }
 
         return false;
     }
 
-    private void OnInspectionCompleted(InspectionPoint point)
+    public bool IsComplete(InspectionPoint point)
     {
-        CompletedCount = 0;
-        TotalCount = 0;
+        return point != null && completedPoints.Contains(point);
+    }
 
-        if (inspectionPoints == null)
+    public int GetSectionItemCount(InspectionSection section)
+    {
+        if (section == null)
+            return 0;
+
+        int count = 0;
+        foreach (InspectionPoint point in orderedPoints)
         {
-            ProgressChanged?.Invoke(CompletedCount, TotalCount);
+            if (point.Item != null && point.Item.section == section)
+                count++;
+        }
+
+        return count;
+    }
+
+    public int GetSectionCompletedCount(InspectionSection section)
+    {
+        if (section == null)
+            return 0;
+
+        int count = 0;
+        foreach (InspectionPoint point in orderedPoints)
+        {
+            if (point.Item != null && point.Item.section == section && IsComplete(point))
+                count++;
+        }
+
+        return count;
+    }
+
+    private InspectionPoint FindNextIncompletePoint()
+    {
+        foreach (InspectionPoint point in orderedPoints)
+        {
+            if (!IsComplete(point))
+                return point;
+        }
+
+        return null;
+    }
+
+    private void SetActivePoint(InspectionPoint point)
+    {
+        if (ActivePoint == point)
             return;
-        }
 
-        foreach (var p in inspectionPoints)
+        ActivePoint = point;
+        ActiveItemChanged?.Invoke(ActivePoint);
+    }
+
+    private void BuildOrderedSections()
+    {
+        orderedSections.Clear();
+        foreach (InspectionPoint point in orderedPoints)
         {
-            if (p == null) continue;
-
-            TotalCount++;
-
-            if (p.IsComplete)
-                CompletedCount++;
-        }
-
-        Debug.Log($"Inspection progress: {CompletedCount}/{TotalCount}");
-        ProgressChanged?.Invoke(CompletedCount, TotalCount);
-
-        if (TotalCount > 0 && CompletedCount == TotalCount)
-        {
-            Debug.Log("All inspection items completed!");
-            SessionCompleted?.Invoke();
+            InspectionSection section = point.Item != null ? point.Item.section : null;
+            if (section != null && !orderedSections.Contains(section))
+                orderedSections.Add(section);
         }
     }
 
-    private void OnDestroy()
+    private void RecalculateProgress()
     {
-        UnsubscribeFromInspectionPoints();
+        CompletedCount = completedPoints.Count;
+        CompletedSectionCount = 0;
+
+        foreach (InspectionSection section in orderedSections)
+        {
+            int itemCount = GetSectionItemCount(section);
+            if (itemCount > 0 && GetSectionCompletedCount(section) == itemCount)
+                CompletedSectionCount++;
+        }
     }
 
-    private void UnsubscribeFromInspectionPoints()
+    private static int ComparePoints(InspectionPoint left, InspectionPoint right)
     {
-        if (inspectionPoints == null)
-            return;
+        if (left == right) return 0;
+        if (left == null) return 1;
+        if (right == null) return -1;
 
-        foreach (var point in inspectionPoints)
+        InspectionItem leftItem = left.Item;
+        InspectionItem rightItem = right.Item;
+        if (leftItem == rightItem) return 0;
+        if (leftItem == null) return 1;
+        if (rightItem == null) return -1;
+
+        int sectionOrder = CompareSections(leftItem.section, rightItem.section);
+        if (sectionOrder != 0) return sectionOrder;
+
+        int itemOrder = leftItem.order.CompareTo(rightItem.order);
+        if (itemOrder != 0) return itemOrder;
+
+        return string.CompareOrdinal(leftItem.itemId, rightItem.itemId);
+    }
+
+    private static int CompareSections(InspectionSection left, InspectionSection right)
+    {
+        if (left == right) return 0;
+        if (left == null) return 1;
+        if (right == null) return -1;
+
+        int flowOrder = left.flowOrder.CompareTo(right.flowOrder);
+        if (flowOrder != 0) return flowOrder;
+
+        return string.CompareOrdinal(left.sectionId, right.sectionId);
+    }
+
+    private void ValidateConfiguration()
+    {
+        var itemIds = new HashSet<string>();
+        foreach (InspectionPoint point in orderedPoints)
         {
-            if (point != null)
-                point.Completed -= OnInspectionCompleted;
+            if (point.Item == null)
+            {
+                Debug.LogError($"Inspection point '{point.name}' has no inspection item.", point);
+                continue;
+            }
+
+            if (!itemIds.Add(point.Item.itemId))
+                Debug.LogError($"Duplicate inspection item ID '{point.Item.itemId}'.", point.Item);
+
+            if (point.TargetRenderers == null || point.TargetRenderers.Length == 0)
+                Debug.LogWarning($"Inspection item '{point.Item.itemId}' has no renderer targets.", point);
         }
     }
 }

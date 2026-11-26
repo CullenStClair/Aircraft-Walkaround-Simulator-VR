@@ -10,8 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0c661d297f54c6843a549e8111bc1d59, type: 3}
-  m_Name: NoseGear_Test_Item
+  m_Name: 048_left_main_gear_bolts
   m_EditorClassIdentifier: Assembly-CSharp::InspectionItem
-  itemId: nose_gear
-  title: Nose Landing Gear
-  description: Inspect the designated nose landing gear area.
+  itemId: left_main_gear_bolts
+  title: Check tire bolts in place.
+  section: {fileID: 11400000, guid: 70000000000000000000000000000006, type: 2}
+  order: 5
+  description: 

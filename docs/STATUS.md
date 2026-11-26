@@ -4,9 +4,7 @@
 
 **Build the ordered 737-800 inspection set and associate it with the labelled aircraft model.**
 
-The VR foundation, aircraft scene, dynamic checklist, and physical clipboard are working. The next milestone turns the single `NoseGear` prototype into a data-driven walkaround flow with logical sections, model-component references, and a section heading above the active clipboard item.
-
-Inspection wording and order must be checked against an approved 737-800 walkaround source supplied or selected by the project owner. Generated or inferred content must remain clearly provisional and must not be presented as an operational procedure.
+The VR foundation, aircraft scene, dynamic checklist, and physical clipboard are working. The next milestone replaces the single `NoseGear` prototype with the finalized, owner-refined inspection matrix supplied at the start of the implementation session. That matrix becomes the source for the ordered data-driven walkaround flow, logical sections, model-component references, and the section heading above the active clipboard item.
 
 ## 2. Confirmed implementation baseline
 
@@ -30,22 +28,11 @@ Inspection wording and order must be checked against an approved 737-800 walkaro
 
 ### Flow and content
 
-Create a content matrix before authoring assets. Each row must contain the stable item ID, approved wording, section, section/item order, inspection anchor, and labelled model targets. Use direct Unity object references selected from the existing hierarchy; do not rely on fragile name searches or duplicate mappings in the UI/highlighting code.
+The finalized inspection matrix will be provided by the project owner. Do not recreate, expand, reorder, or infer items from any earlier planning scaffold.
 
-The initial section skeleton should follow the selected 737-800 walkaround source, with a clockwise route represented by sub-flows such as:
+The supplied matrix is divided into sections (sub-flows). Each inspection item has an order, a stable ID, the checklist item wording, and the set of named prefab targets which are associated with the inspection task and can be highlighted by the eventual highlight system.
 
-1. Nose and cockpit area
-2. Left nose gear / left forward fuselage
-3. Left wing and engine
-4. Left main landing gear
-5. Left aft fuselage and empennage
-6. APU / tail closure
-7. Right aft fuselage and empennage
-8. Right main landing gear
-9. Right wing and engine
-10. Right forward fuselage / nose return
-
-This is a planning scaffold, not an authoritative procedure. The final section names, item order, and item descriptions must be reconciled with the approved source before the milestone is called complete. The labelled hierarchy already exposes candidate targets including `Pitot_Captain`, `Pitot_FO`, `AOA_Captain`, `AOA_FO`, `TAT_Probe`, nose-gear doors/strut/wheel well/tires, left/right slats and wing control surfaces, left/right cowling/pylon/exhaust, gear doors/wheel wells/tires/axles, cargo and cabin doors, rudder/elevators, stabilizer, winglets, lights, and APU components.
+Use direct Unity object references selected from the existing hierarchy; do not rely on fragile name searches or duplicate mappings in the UI/highlighting code. The labelled hierarchy in [`737-800 Labelled.prefab`](<../Assets/Art/Aircraft/Boeing-737-800/737-800 Labelled.prefab>) remains authoritative for available model targets and must not be renamed, restructured, or replaced.
 
 ### Clipboard behavior
 
@@ -64,7 +51,7 @@ After replacement data is wired and references are checked:
 
 ## 4. Implementation sequence
 
-1. Select and record the approved 737-800 walkaround source and turn its route into the section/item content matrix. Keep any unresolved content explicitly provisional.
+1. Obtain the finalized inspection matrix from the project owner and record it as the implementation content authority for this milestone.
 2. Add section and ordering data while preserving existing asset compatibility and serialized references.
 3. Refine the inspection manager/point boundary so runtime completion and active-item ordering remain centralized.
 4. Create the ordered item assets and scene associations. Assign direct references to the named aircraft components and validate every target in the Unity Inspector.
@@ -74,7 +61,7 @@ After replacement data is wired and references are checked:
 
 ## 5. Acceptance criteria
 
-- Every checklist item has a unique stable ID, approved/provisional content status, section, and deterministic order.
+- Every checklist item has a unique stable ID, section, deterministic order, task text, and set of prefab targets for highlighting.
 - The manager presents the same ordered flow as the approved source, and each item resolves to exactly one scene association.
 - Each association points directly to the intended labelled aircraft component(s) without modifying the aircraft hierarchy.
 - The clipboard shows the current section above the current sub-item and updates correctly at section boundaries.
@@ -93,7 +80,7 @@ After replacement data is wired and references are checked:
 
 ## 7. Known limitations
 
-- The current inspection content is only the `NoseGear` prototype and is not authoritative.
+- The current inspection content is only the `NoseGear` prototype.
 - Aircraft highlighting and route arrows are not implemented.
 - No automatic proximity, gaze, correctness, grading, or procedure-enforcement checks are planned for this milestone.
 - Existing XR, aircraft, collider, and clipboard systems should remain unchanged except where the new inspection data requires a direct integration.
@@ -123,10 +110,11 @@ For the next development session:
 1. Read [`AGENTS.md`](../AGENTS.md) and [`PROJECT.md`](PROJECT.md).
 2. Inspect existing Unity scenes, scripts, assets, and XR UI components.
 3. Preserve all established working functionality.
-4. Focus on the next incomplete milestone: **the ordered inspection set and aircraft component associations**.
-5. Make incremental changes and verify compilation and runtime behavior.
-6. Avoid implementing unrelated features prematurely.
-7. Update this document after completing and validating the next milestone.
+4. Obtain the finalized inspection item matrix from the project owner before creating or changing inspection content. Treat it as authoritative for this implementation pass.
+5. Focus on the next incomplete milestone: **the ordered inspection set and aircraft component associations**.
+6. Make incremental changes and verify compilation and runtime behavior.
+7. Avoid implementing unrelated features prematurely.
+8. Update this document after completing and validating the next milestone.
 
 When updating this file after completing and validating a milestone:
 
@@ -136,5 +124,6 @@ When updating this file after completing and validating a milestone:
 - Identify the next logical development milestone.
 - Remove outdated implementation notes.
 - Keep the document concise and useful for future agent sessions, including by compacting now-unnecessary details of previously-completed milestones.
+- Preserve these unchanging guidelines.
 
 Do not record planned or untested functionality as successfully implemented.

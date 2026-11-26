@@ -19,6 +19,7 @@ public class InspectionManager : MonoBehaviour
 
     public event Action<int, int> ProgressChanged;
     public event Action<InspectionPoint> ActiveItemChanged;
+    public event Action SessionStarted;
     public event Action SessionCompleted;
 
     private void Start()
@@ -46,6 +47,7 @@ public class InspectionManager : MonoBehaviour
 
         RecalculateProgress();
         SetActivePoint(FindNextIncompletePoint());
+        SessionStarted?.Invoke();
         Debug.Log($"Inspection started: 0/{TotalCount}");
         ProgressChanged?.Invoke(CompletedCount, TotalCount);
     }

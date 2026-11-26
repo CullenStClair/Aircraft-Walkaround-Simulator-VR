@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class ChecklistUI : MonoBehaviour
 {
     [SerializeField] private InspectionManager inspectionManager;
+    [SerializeField] private InspectionHighlightController highlightController;
 
     private TextMeshProUGUI progressText;
     private TextMeshProUGUI currentSectionProgressText;
@@ -13,6 +14,8 @@ public class ChecklistUI : MonoBehaviour
     private TextMeshProUGUI descriptionText;
     private Button confirmButton;
     private TextMeshProUGUI confirmButtonText;
+    private Button highlightButton;
+    private TextMeshProUGUI highlightButtonText;
     private InspectionPoint activePoint;
     private InspectionSection displayedSection;
 
@@ -24,6 +27,8 @@ public class ChecklistUI : MonoBehaviour
     {
         if (inspectionManager == null)
             inspectionManager = FindAnyObjectByType<InspectionManager>();
+        if (highlightController == null)
+            highlightController = FindAnyObjectByType<InspectionHighlightController>();
 
         BuildUI();
     }
@@ -35,6 +40,8 @@ public class ChecklistUI : MonoBehaviour
             inspectionManager.ProgressChanged += OnProgressChanged;
             inspectionManager.ActiveItemChanged += OnActiveItemChanged;
         }
+        if (highlightController != null)
+            highlightController.EnabledChanged += OnHighlightingEnabledChanged;
     }
 
     private void Start()
@@ -49,6 +56,8 @@ public class ChecklistUI : MonoBehaviour
             inspectionManager.ProgressChanged -= OnProgressChanged;
             inspectionManager.ActiveItemChanged -= OnActiveItemChanged;
         }
+        if (highlightController != null)
+            highlightController.EnabledChanged -= OnHighlightingEnabledChanged;
     }
 
     private void OnProgressChanged(int completed, int total)
@@ -61,12 +70,26 @@ public class ChecklistUI : MonoBehaviour
         RefreshUI();
     }
 
+    private void OnHighlightingEnabledChanged(bool enabled)
+    {
+        RefreshUI();
+    }
+
     private void ConfirmActiveItem()
     {
         if (inspectionManager == null || activePoint == null)
             return;
 
         inspectionManager.ConfirmInspection(activePoint.Item);
+    }
+
+    private void HighlightActiveItem()
+    {
+        if (highlightController == null)
+            return;
+
+        highlightController.ReplayActiveHighlight();
+        RefreshUI();
     }
 
     private void RefreshUI()
@@ -82,6 +105,16 @@ public class ChecklistUI : MonoBehaviour
         int currentSectionTotal = inspectionManager.GetSectionItemCount(displayedSection);
         progressText.text = $"Sections completed: {inspectionManager.CompletedSectionCount}/{inspectionManager.TotalSectionCount}";
         currentSectionProgressText.text = $"Items in section: {currentSectionCompleted}/{currentSectionTotal}";
+
+        bool canHighlight = highlightController != null
+            && highlightController.IsHighlightingEnabled
+            && activePoint != null
+            && highlightController.CanHighlightActiveItem;
+        if (highlightButton != null)
+        {
+            highlightButton.gameObject.SetActive(canHighlight);
+            highlightButton.interactable = canHighlight;
+        }
 
         if (activePoint == null)
         {
@@ -129,7 +162,7 @@ public class ChecklistUI : MonoBehaviour
         ConfigureAutoSizing(itemTitleText, 14f, 36f);
         ConfigureAutoSizing(descriptionText, 14f, 28f);
 
-        RectTransform buttonTransform = CreateRectTransform("ConfirmButton", root, new Vector2(0.08f, 0.05f), new Vector2(0.92f, 0.14f));
+        RectTransform buttonTransform = CreateRectTransform("ConfirmButton", root, new Vector2(0.08f, 0.05f), new Vector2(0.48f, 0.14f));
         Image buttonImage = buttonTransform.gameObject.AddComponent<Image>();
         buttonImage.color = accentColor;
         confirmButton = buttonTransform.gameObject.AddComponent<Button>();
@@ -137,6 +170,22 @@ public class ChecklistUI : MonoBehaviour
         confirmButton.onClick.AddListener(ConfirmActiveItem);
         confirmButtonText = CreateText("ButtonLabel", buttonTransform, Vector2.zero, Vector2.one, 26, FontStyles.Bold, Color.white);
         confirmButtonText.alignment = TextAlignmentOptions.Center;
+        ConfigureAutoSizing(confirmButtonText, 10f, 18f);
+
+        if (highlightController != null)
+        {
+            RectTransform highlightTransform = CreateRectTransform("HighlightButton", root, new Vector2(0.52f, 0.05f), new Vector2(0.92f, 0.14f));
+            Image highlightImage = highlightTransform.gameObject.AddComponent<Image>();
+            highlightImage.color = new Color(1f, 0.72f, 0.08f, 1f);
+            highlightButton = highlightTransform.gameObject.AddComponent<Button>();
+            highlightButton.targetGraphic = highlightImage;
+            highlightButton.onClick.AddListener(HighlightActiveItem);
+            highlightButtonText = CreateText("ButtonLabel", highlightTransform, Vector2.zero, Vector2.one, 26, FontStyles.Bold, Color.white);
+            highlightButtonText.alignment = TextAlignmentOptions.Center;
+            highlightButtonText.text = "Highlight target";
+            ConfigureAutoSizing(highlightButtonText, 10f, 18f);
+            highlightButton.gameObject.SetActive(false);
+        }
     }
 
     private static void ConfigureAutoSizing(TextMeshProUGUI text, float minimumSize, float maximumSize)

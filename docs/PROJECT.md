@@ -68,7 +68,6 @@ These locations are represented internally by lightweight scene objects or spati
 They serve as references for:
 
 - Optional component highlighting.
-- Ground-level navigation guidance.
 - Linking checklist entries to locations or components on the aircraft.
 
 **Inspection locations are not physical buttons.**
@@ -89,11 +88,9 @@ The simulator should support optional assistance features:
 
 #### Ground navigation arrows
 
-- Display optional directional guidance along the aircraft walkaround route.
-- Help unfamiliar trainees learn the inspection sequence.
-- Be hidden when guidance is disabled.
+- Ground navigation arrows are shelved indefinitely and are not part of the active product scope.
 
-Guidance is intended to help trainees learn, not to restrict their movement or enforce a particular interaction order.
+Aircraft highlighting is intended to help trainees learn without restricting movement or enforcing a particular interaction order.
 
 ### 2.6 Environmental conditions
 
@@ -123,14 +120,13 @@ Suggested presets:
 | --- | --- | --- | --- |
 | Checklist | Available | Available | Available |
 | Aircraft highlighting | Enabled | Optional | Disabled |
-| Ground arrows | Enabled | Optional | Disabled |
 | Lighting | Daytime | Configurable | Configurable |
 | Environmental audio | Minimal | Configurable | Realistic |
 | Completion confirmation | Clipboard | Clipboard | Clipboard |
 
 ### Guided mode
 
-Introduces the aircraft and inspection sequence through visible guidance, helping trainees learn where to go and what to inspect.
+Introduces the aircraft and inspection sequence through visible checklist assistance, helping trainees learn what to inspect.
 
 ### Practice mode
 
@@ -198,7 +194,7 @@ The primary separation is between:
 2. Aircraft inspection locations.
 3. Runtime session state.
 4. User interfaces.
-5. Training configuration and guidance.
+5. Training configuration and optional assistance.
 
 ### 5.1 Inspection item data
 
@@ -221,7 +217,7 @@ It may reference:
 
 - A Transform identifying the relevant aircraft location.
 - Related mesh renderers or visual highlighting targets.
-- Other spatial information needed by guidance features.
+- Other spatial information needed by active inspection presentation features.
 
 Inspection locations should not depend on visible spherical markers, colliders, or XR selection interactions unless a particular future feature specifically requires them.
 
@@ -268,13 +264,13 @@ These settings should be separate from inspection completion logic.
 
 For example, disabling highlighting should not change how checklist items are confirmed or tracked.
 
-### 5.6 Guidance systems
+### 5.6 Aircraft highlighting
 
-Aircraft highlighting and route guidance should consume existing inspection item and location data.
+Aircraft highlighting should consume existing inspection item and location data.
 
 Avoid maintaining separate, duplicated mappings between checklist entries and aircraft components.
 
-Guidance systems should be optional and should not control checklist completion.
+Aircraft highlighting should be optional and should not control checklist completion. Ground route guidance and navigation arrows are shelved indefinitely; do not implement or revive them without an explicit product re-scoping decision.
 
 ## 6. Development Roadmap
 
@@ -314,9 +310,10 @@ Development should proceed through small, testable milestones.
 ### Phase 5 — Visual guidance
 
 - Implement optional aircraft component highlighting.
-- Introduce ground-level arrows or navigation waypoints.
-- Connect guidance to the active checklist item.
-- Support enabling and disabling guidance.
+- Connect highlighting to the active checklist item.
+- Support enabling and disabling highlighting.
+
+Ground route guidance and navigation arrows are shelved indefinitely and have no planned implementation milestone.
 
 ### Phase 6 — Flashlight and environment
 
@@ -374,7 +371,7 @@ Focus on familiarity, procedural flow, and repeatable practice rather than scori
 
 ### Extensibility
 
-Design systems so that additional checklist items, aircraft models, and guidance features can be introduced without major architectural changes.
+Design systems so that additional checklist items, aircraft models, and approved assistance features can be introduced without major architectural changes.
 
 However, avoid premature generalization. The initial implementation only needs to support the Boeing 737-800 effectively.
 

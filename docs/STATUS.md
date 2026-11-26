@@ -2,9 +2,9 @@
 
 ## 1. Current milestone
 
-**Implement optional aircraft highlighting and ground route guidance.**
+**Implement flashlight and environment.** Aircraft highlighting is complete.
 
-These systems should consume the existing ordered inspection data and scene associations without changing checklist completion, aircraft geometry, or XR interaction behavior.
+The next milestone should preserve the existing checklist completion, aircraft geometry, and XR interaction behavior while adding the environmental features described in Phase 6 of [`PROJECT.md`](PROJECT.md).
 
 ## 2. Verified implementation baseline
 
@@ -17,22 +17,14 @@ These systems should consume the existing ordered inspection data and scene asso
 - [`GameScene.unity`](../Assets/Scenes/GameScene.unity) contains 61 non-interactive inspection points under `InspectionPoints`.
 - [`737-800 Labelled.prefab`](<../Assets/Art/Aircraft/Boeing-737-800/737-800 Labelled.prefab>) remains the authoritative aircraft hierarchy. Do not rename, restructure, or replace it.
 
-## 3. Next milestone scope
+## 3. Completed milestone: aircraft highlighting
 
 ### Aircraft highlighting
 
-- Add an optional highlight controller that consumes the active [`InspectionPoint`](../Assets/Scripts/Inspection/InspectionPoint.cs) targets.
-- Highlight all associated renderers/transforms for the active item, including multi-target assemblies.
-- Clear the previous highlight when the active item changes, and restore original materials/properties without permanently modifying the aircraft.
-- Keep highlighting independent from confirmation, progress, and UI state.
-- Provide a simple enable/disable setting so independent training can hide highlighting.
-
-### Ground route guidance
-
-- Add optional ground-level guidance using the same ordered inspection points and their spatial anchors.
-- Advance guidance with the active item; do not require the trainee to follow it or interact with route markers.
-- Keep route guidance independent from checklist completion and aircraft highlighting.
-- Avoid visible development markers in normal training mode.
+- [`InspectionHighlightController`](../Assets/Scripts/Inspection/InspectionHighlightController.cs) consumes the active [`InspectionPoint`](../Assets/Scripts/Inspection/InspectionPoint.cs) renderer targets and automatically highlights the current item for three seconds.
+- The runtime outline uses synchronized stencil-mask and outline proxy renderers with [`InspectionOutline.shader`](../Assets/Shaders/InspectionOutline.shader) and [`InspectionOutlineMask.shader`](../Assets/Shaders/InspectionOutlineMask.shader), leaving the aircraft hierarchy and original materials unchanged.
+- The outline is configured for yellow pulsing, overlay rendering, no-face-culling silhouette visibility through obstructions, and a clipboard replay button only while highlighting is enabled. The two clipboard actions use autosized labels so both remain readable together.
+- Unity script validation passed, and Play mode testing confirmed scene loading, active-target discovery, proxy creation, replay behavior, button visibility, non-overflowing button labels, and a narrow yellow silhouette outline from a front-facing Game view. Headset-specific visual comfort and obstruction cases remain for manual verification.
 
 ## 4. Constraints and design decisions
 
@@ -53,21 +45,22 @@ These systems should consume the existing ordered inspection data and scene asso
 | Ordered 61-item inspection set | Working and tested in Play mode |
 | Direct aircraft target associations | Serialized target audit passed |
 | Clipboard section/progress UI | Working and tested in Play mode |
-| Aircraft highlighting | Not implemented |
-| Ground route guidance | Not implemented |
+| Aircraft highlighting | Working and tested in Play mode |
 | Flashlight / environment | Not implemented |
 | Training modes and menus | Not implemented |
 
-The Unity XR simulator may report its existing haptic-capability warning; no inspection-system errors are known.
+The Unity XR Device Simulator may report a haptic capability warning; this can be ignored.
 
 ## 6. Handoff instructions
 
 1. Read [`AGENTS.md`](../AGENTS.md) and [`PROJECT.md`](PROJECT.md).
 2. Inspect the active scene, inspection scripts, point target references, and labelled aircraft hierarchy before implementation.
-3. Implement highlighting first, then route guidance, with separate enable/disable controls.
-4. Make incremental changes and validate compilation, Unity Console output, active-item transitions, target restoration, route transitions, reset, and completion in Play mode.
+3. Implement Phase 6: a handheld flashlight, configurable day/night conditions, appropriate apron/environment lighting, and optional airport ambience or distractions.
+4. Make incremental changes and validate compilation, Unity Console output, relevant state transitions, reset, and completion in Play mode.
 5. Avoid implementing unrelated features prematurely.
 6. Update this document after the next milestone is implemented and validated; do not record planned or untested functionality as complete.
+
+## 7. STATUS.md Update Instructions (not to be changed)
 
 When updating this file after completing and validating a milestone:
 

@@ -2046,8 +2046,6 @@ MonoBehaviour:
   modelLocalPosition: {x: 0, y: 0.05, z: 0.015}
   canvasWidthMeters: 0.215
   canvasHeightMeters: 0.285
-  positionSmoothTime: 0.06
-  rotationSmoothTime: 0.08
   leftControllerOpacity: 0.2
 --- !u!1 &896203581
 GameObject:
@@ -3001,6 +2999,63 @@ MonoBehaviour:
   - {fileID: 3793451856206739704}
   targetTransforms:
   - {fileID: 3793451856206739703}
+--- !u!1 &1491359223
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1491359224}
+  - component: {fileID: 1491359225}
+  m_Layer: 0
+  m_Name: Environment Lighting
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1491359224
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491359223}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1491359225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1491359223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f49c21c7b459f494abda56494e865998, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnvironmentLightingController
+  mainDirectionalLight: {fileID: 410087040}
+  nightModeEnabled: 0
+  nightLightColor: {r: 0.34, g: 0.43, b: 0.68, a: 1}
+  nightLightIntensity: 0.16
+  nightLightEulerAngles: {x: 35, y: -145, z: 0}
+  nightAmbientSkyColor: {r: 0.018, g: 0.028, b: 0.075, a: 1}
+  nightAmbientEquatorColor: {r: 0.012, g: 0.018, b: 0.045, a: 1}
+  nightAmbientGroundColor: {r: 0.006, g: 0.008, b: 0.018, a: 1}
+  nightAmbientIntensity: 0.22
+  nightSkyTint: {r: 0.006, g: 0.012, b: 0.045, a: 1}
+  nightGroundColor: {r: 0.002, g: 0.003, b: 0.01, a: 1}
+  nightSkyExposure: 0.1
+  nightReflectionIntensity: 0.2
 --- !u!1 &1566826059
 GameObject:
   m_ObjectHideFlags: 0
@@ -3150,6 +3205,71 @@ MonoBehaviour:
   - {fileID: 3793451856206739686}
   targetTransforms:
   - {fileID: 3793451856206739685}
+--- !u!1 &1616361641
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1616361642}
+  - component: {fileID: 1616361643}
+  m_Layer: 0
+  m_Name: Handheld Flashlight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1616361642
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616361641}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1616361643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616361641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1123bb061de656b48bb8f64b8823de37, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HandheldFlashlight
+  flashlightModel: {fileID: 919132149155446097, guid: dfdbbd9374032f44492b37a19e8873d7, type: 3}
+  rightHandName: Right Hand
+  rightHandTrackingPoseName: R_Palm
+  rightControllerName: Right Controller
+  rightControllerOpacity: 0.2
+  localPosition: {x: 0, y: 0, z: 0.02}
+  localEulerAngles: {x: 0, y: 0, z: 0}
+  modelLocalPosition: {x: 0, y: 0, z: 0}
+  modelLocalEulerAngles: {x: -90, y: 0, z: 0}
+  modelLongestDimensionMeters: 0.25
+  beamLocalPosition: {x: 0, y: 0, z: 0.12}
+  beamLocalEulerAngles: {x: 0, y: 0, z: 0}
+  beamColor: {r: 1, g: 0.93, b: 0.78, a: 1}
+  beamIntensity: 12
+  beamRange: 18
+  beamSpotAngle: 28
+  beamInnerSpotAngle: 0.65
+  beamShadows: 0
+  flashlightEnabled: 0
+  toggleBinding: <XRController>{RightHand}/{SecondaryButton}
+  keyboardToggleBinding: <Keyboard>/f
 --- !u!1 &1689003897
 GameObject:
   m_ObjectHideFlags: 0
@@ -5243,3 +5363,5 @@ SceneRoots:
   - {fileID: 523405543}
   - {fileID: 862562326}
   - {fileID: 1747862174}
+  - {fileID: 1491359224}
+  - {fileID: 1616361642}

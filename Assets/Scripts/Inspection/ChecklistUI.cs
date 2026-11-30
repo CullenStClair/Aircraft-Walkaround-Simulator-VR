@@ -14,8 +14,10 @@ public class ChecklistUI : MonoBehaviour
     private TextMeshProUGUI descriptionText;
     private Button confirmButton;
     private TextMeshProUGUI confirmButtonText;
+    private RectTransform confirmButtonTransform;
     private Button highlightButton;
     private TextMeshProUGUI highlightButtonText;
+    private RectTransform highlightButtonTransform;
     private InspectionPoint activePoint;
     private InspectionSection displayedSection;
 
@@ -115,6 +117,7 @@ public class ChecklistUI : MonoBehaviour
             highlightButton.gameObject.SetActive(canHighlight);
             highlightButton.interactable = canHighlight;
         }
+        SetActionButtonLayout(canHighlight);
 
         if (activePoint == null)
         {
@@ -142,6 +145,27 @@ public class ChecklistUI : MonoBehaviour
         confirmButton.interactable = item != null;
     }
 
+    private void SetActionButtonLayout(bool showHighlightButton)
+    {
+        if (confirmButtonTransform != null)
+        {
+            confirmButtonTransform.anchorMin = new Vector2(0.08f, 0.05f);
+            confirmButtonTransform.anchorMax = showHighlightButton
+                ? new Vector2(0.48f, 0.14f)
+                : new Vector2(0.92f, 0.14f);
+            confirmButtonTransform.offsetMin = Vector2.zero;
+            confirmButtonTransform.offsetMax = Vector2.zero;
+        }
+
+        if (highlightButtonTransform != null)
+        {
+            highlightButtonTransform.anchorMin = new Vector2(0.52f, 0.05f);
+            highlightButtonTransform.anchorMax = new Vector2(0.92f, 0.14f);
+            highlightButtonTransform.offsetMin = Vector2.zero;
+            highlightButtonTransform.offsetMax = Vector2.zero;
+        }
+    }
+
     private void BuildUI()
     {
         RectTransform root = CreateRectTransform("ChecklistPanel", transform, new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.94f));
@@ -162,25 +186,25 @@ public class ChecklistUI : MonoBehaviour
         ConfigureAutoSizing(itemTitleText, 14f, 36f);
         ConfigureAutoSizing(descriptionText, 14f, 28f);
 
-        RectTransform buttonTransform = CreateRectTransform("ConfirmButton", root, new Vector2(0.08f, 0.05f), new Vector2(0.48f, 0.14f));
-        Image buttonImage = buttonTransform.gameObject.AddComponent<Image>();
+        confirmButtonTransform = CreateRectTransform("ConfirmButton", root, new Vector2(0.08f, 0.05f), new Vector2(0.48f, 0.14f));
+        Image buttonImage = confirmButtonTransform.gameObject.AddComponent<Image>();
         buttonImage.color = accentColor;
-        confirmButton = buttonTransform.gameObject.AddComponent<Button>();
+        confirmButton = confirmButtonTransform.gameObject.AddComponent<Button>();
         confirmButton.targetGraphic = buttonImage;
         confirmButton.onClick.AddListener(ConfirmActiveItem);
-        confirmButtonText = CreateText("ButtonLabel", buttonTransform, Vector2.zero, Vector2.one, 26, FontStyles.Bold, Color.white);
+        confirmButtonText = CreateText("ButtonLabel", confirmButtonTransform, Vector2.zero, Vector2.one, 26, FontStyles.Bold, Color.white);
         confirmButtonText.alignment = TextAlignmentOptions.Center;
         ConfigureAutoSizing(confirmButtonText, 10f, 18f);
 
         if (highlightController != null)
         {
-            RectTransform highlightTransform = CreateRectTransform("HighlightButton", root, new Vector2(0.52f, 0.05f), new Vector2(0.92f, 0.14f));
-            Image highlightImage = highlightTransform.gameObject.AddComponent<Image>();
+            highlightButtonTransform = CreateRectTransform("HighlightButton", root, new Vector2(0.52f, 0.05f), new Vector2(0.92f, 0.14f));
+            Image highlightImage = highlightButtonTransform.gameObject.AddComponent<Image>();
             highlightImage.color = new Color(1f, 0.72f, 0.08f, 1f);
-            highlightButton = highlightTransform.gameObject.AddComponent<Button>();
+            highlightButton = highlightButtonTransform.gameObject.AddComponent<Button>();
             highlightButton.targetGraphic = highlightImage;
             highlightButton.onClick.AddListener(HighlightActiveItem);
-            highlightButtonText = CreateText("ButtonLabel", highlightTransform, Vector2.zero, Vector2.one, 26, FontStyles.Bold, Color.white);
+            highlightButtonText = CreateText("ButtonLabel", highlightButtonTransform, Vector2.zero, Vector2.one, 26, FontStyles.Bold, Color.white);
             highlightButtonText.alignment = TextAlignmentOptions.Center;
             highlightButtonText.text = "Highlight target";
             ConfigureAutoSizing(highlightButtonText, 10f, 18f);

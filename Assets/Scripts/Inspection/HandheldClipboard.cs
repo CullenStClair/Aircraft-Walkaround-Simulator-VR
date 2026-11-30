@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.Inputs;
 [RequireComponent(typeof(RectTransform))]
 
 /// <summary>
@@ -24,41 +25,21 @@ public class HandheldClipboard : MonoBehaviour
     [SerializeField] private Vector3 modelLocalPosition = new(0f, 0.05f, 0.015f);
     [SerializeField] private float canvasWidthMeters = 0.215f;
     [SerializeField] private float canvasHeightMeters = 0.285f;
-    [SerializeField] private float positionSmoothTime = 0.06f;
-    [SerializeField] private float rotationSmoothTime = 0.08f;
     [SerializeField, Range(0f, 1f)] private float leftControllerOpacity = 0.15f;
 
-    private Transform leftHand;
     private Transform leftController;
-    private Transform[] leftHandTrackingPoses;
-    private Transform activePoseSource;
-    private Vector3 positionVelocity;
-    private bool hasPose;
+    private bool leftControllerVisualConfigured;
 
     private void Start()
     {
-        leftHand = FindTransform(leftHandName);
-        leftHandTrackingPoses = FindTransforms(leftHandTrackingPoseName);
         leftController = FindTransform(leftControllerName);
 
-        if (leftHand == null && leftController == null)
-        {
-            Debug.LogWarning("Handheld clipboard could not find a left hand or left controller pose.");
-            return;
-        }
-
-        transform.SetParent(null, true);
         transform.localScale = Vector3.one;
 
         ConfigureCanvas();
         AttachModel();
         ConfigureLeftControllerVisual();
-        FollowActiveLeftPose(true);
-    }
-
-    private void LateUpdate()
-    {
-        FollowActiveLeftPose(false);
+        CreatePoseAttachment();
     }
 
     private Transform FindTransform(string objectName)
@@ -79,80 +60,17 @@ public class HandheldClipboard : MonoBehaviour
         return inactiveMatch;
     }
 
-    private Transform[] FindTransforms(string objectName)
+    private void CreatePoseAttachment()
     {
-        Transform[] transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include);
-        var matches = new System.Collections.Generic.List<Transform>();
-        foreach (Transform candidate in transforms)
-        {
-            if (candidate != transform && candidate.name == objectName)
-                matches.Add(candidate);
-        }
-
-        return matches.ToArray();
-    }
-
-    private Transform FindActiveTransform(Transform[] candidates)
-    {
-        if (candidates == null)
-            return null;
-
-        foreach (Transform candidate in candidates)
-        {
-            if (candidate != null && candidate.gameObject.activeInHierarchy)
-                return candidate;
-        }
-
-        return null;
-    }
-
-    private void FollowActiveLeftPose(bool snap)
-    {
-        Transform poseSource = FindActiveTransform(leftHandTrackingPoses);
-        if (poseSource == null && leftHand != null && leftHand.gameObject.activeInHierarchy)
-            poseSource = leftHand;
-        if (poseSource == null && leftController != null && leftController.gameObject.activeInHierarchy)
-            poseSource = leftController;
-
-        if (poseSource == null || !poseSource.gameObject.activeInHierarchy)
-            return;
-
-        Quaternion targetRotation = poseSource.rotation * Quaternion.Euler(localEulerAngles);
-        Vector3 targetPosition = poseSource.position + targetRotation * localPosition;
-
-        if (snap || !hasPose)
-        {
-            transform.SetPositionAndRotation(targetPosition, targetRotation);
-            positionVelocity = Vector3.zero;
-            activePoseSource = poseSource;
-            hasPose = true;
-            return;
-        }
-
-        float deltaTime = Mathf.Max(Time.unscaledDeltaTime, 0.0001f);
-        if (activePoseSource != poseSource)
-            positionVelocity = Vector3.zero;
-
-        if (positionSmoothTime <= 0f)
-            transform.position = targetPosition;
-        else
-            transform.position = Vector3.SmoothDamp(
-                transform.position,
-                targetPosition,
-                ref positionVelocity,
-                positionSmoothTime,
-                Mathf.Infinity,
-                deltaTime);
-
-        if (rotationSmoothTime <= 0f)
-            transform.rotation = targetRotation;
-        else
-        {
-            float rotationBlend = 1f - Mathf.Exp(-deltaTime / rotationSmoothTime);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationBlend);
-        }
-
-        activePoseSource = poseSource;
+        GameObject driverObject = new("Clipboard Pose Attachment");
+        HandheldPoseAttachment attachment = driverObject.AddComponent<HandheldPoseAttachment>();
+        attachment.Initialize(
+            transform,
+            leftHandName,
+            leftHandTrackingPoseName,
+            leftControllerName,
+            localPosition,
+            localEulerAngles);
     }
 
     private void AttachModel()
@@ -177,7 +95,11 @@ public class HandheldClipboard : MonoBehaviour
 
     private void ConfigureLeftControllerVisual()
     {
-        if (leftController == null || leftControllerOpacity >= 1f)
+        if (leftControllerVisualConfigured || leftController == null)
+            return;
+
+        leftControllerVisualConfigured = true;
+        if (leftControllerOpacity >= 1f)
             return;
 
         Renderer[] renderers = leftController.GetComponentsInChildren<Renderer>(true);
@@ -246,5 +168,248 @@ public class HandheldClipboard : MonoBehaviour
 
         if (TryGetComponent<GraphicRaycaster>(out var raycaster))
             raycaster.enabled = true;
+    }
+}
+
+[DisallowMultipleComponent]
+public sealed class HandheldPoseAttachment : MonoBehaviour
+{
+    private Transform target;
+    private string handName;
+    private string handTrackingPoseName;
+    private string controllerName;
+    private Vector3 localPosition;
+    private Quaternion localRotation;
+
+    private Transform hand;
+    private Transform controller;
+    private Transform[] handTrackingPoses;
+    private XRInputModalityManager modalityManager;
+    private bool initialized;
+    private bool subscribed;
+    private bool poseSourceReattachScheduled;
+
+    public void Initialize(
+        Transform targetTransform,
+        string activeHandName,
+        string activeHandTrackingPoseName,
+        string activeControllerName,
+        Vector3 attachmentLocalPosition,
+        Vector3 attachmentLocalEulerAngles)
+    {
+        target = targetTransform;
+        handName = activeHandName;
+        handTrackingPoseName = activeHandTrackingPoseName;
+        controllerName = activeControllerName;
+        localPosition = attachmentLocalPosition;
+        localRotation = Quaternion.Euler(attachmentLocalEulerAngles);
+        initialized = target != null;
+
+        if (!initialized)
+            return;
+
+        ResolvePoseSources();
+        SubscribeToModalityChanges();
+        AttachToActivePose();
+        Invoke(nameof(AttachAfterInitialization), 0f);
+    }
+
+    private void Start()
+    {
+        if (!initialized)
+            return;
+
+        Invoke(nameof(AttachAfterInitialization), 0f);
+    }
+
+    private void AttachAfterInitialization()
+    {
+        if (!initialized)
+            return;
+
+        ResolvePoseSources();
+        SubscribeToModalityChanges();
+        AttachToActivePose();
+    }
+
+    private void AttachAfterPoseSourceActivation()
+    {
+        poseSourceReattachScheduled = false;
+
+        if (!initialized)
+            return;
+
+        ResolvePoseSources();
+        AttachToActivePose();
+    }
+
+    private void OnDestroy()
+    {
+        UnsubscribeFromModalityChanges();
+    }
+
+    private void OnModalityChanged()
+    {
+        if (!initialized)
+            return;
+
+        ResolvePoseSources();
+        AttachToActivePose();
+    }
+
+    private void ResolvePoseSources()
+    {
+        hand = FindTransform(handName);
+        controller = FindTransform(controllerName);
+        handTrackingPoses = FindTransforms(handTrackingPoseName);
+
+        InstallActivationRelay(hand);
+        InstallActivationRelay(controller);
+        foreach (Transform handTrackingPose in handTrackingPoses)
+            InstallActivationRelay(handTrackingPose);
+    }
+
+    private void InstallActivationRelay(Transform source)
+    {
+        if (source == null)
+            return;
+
+        HandheldPoseActivationRelay relay = source.GetComponent<HandheldPoseActivationRelay>();
+        if (relay == null)
+            relay = source.gameObject.AddComponent<HandheldPoseActivationRelay>();
+
+        relay.Initialize(this);
+    }
+
+    private void SubscribeToModalityChanges()
+    {
+        if (subscribed)
+            return;
+
+        modalityManager = FindAnyObjectByType<XRInputModalityManager>();
+        if (modalityManager == null)
+            return;
+
+        modalityManager.trackedHandModeStarted.AddListener(OnModalityChanged);
+        modalityManager.trackedHandModeEnded.AddListener(OnModalityChanged);
+        modalityManager.motionControllerModeStarted.AddListener(OnModalityChanged);
+        modalityManager.motionControllerModeEnded.AddListener(OnModalityChanged);
+        subscribed = true;
+    }
+
+    private void UnsubscribeFromModalityChanges()
+    {
+        if (!subscribed || modalityManager == null)
+            return;
+
+        modalityManager.trackedHandModeStarted.RemoveListener(OnModalityChanged);
+        modalityManager.trackedHandModeEnded.RemoveListener(OnModalityChanged);
+        modalityManager.motionControllerModeStarted.RemoveListener(OnModalityChanged);
+        modalityManager.motionControllerModeEnded.RemoveListener(OnModalityChanged);
+        subscribed = false;
+    }
+
+    private void AttachToActivePose()
+    {
+        if (target == null)
+            return;
+
+        Transform poseSource = null;
+        if (controller != null && controller.gameObject.activeInHierarchy)
+            poseSource = controller;
+        if (poseSource == null)
+            poseSource = FindActiveTransform(handTrackingPoses);
+        if (poseSource == null && hand != null && hand.gameObject.activeInHierarchy)
+            poseSource = hand;
+
+        if (poseSource == null || !poseSource.gameObject.activeInHierarchy)
+            return;
+
+        target.SetParent(poseSource, false);
+        target.localPosition = localPosition;
+        target.localRotation = localRotation;
+    }
+
+    private Transform FindTransform(string objectName)
+    {
+        if (string.IsNullOrWhiteSpace(objectName))
+            return null;
+
+        Transform[] transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include);
+        Transform inactiveMatch = null;
+        foreach (Transform candidate in transforms)
+        {
+            if (candidate == transform || candidate == target || candidate.name != objectName)
+                continue;
+
+            if (candidate.gameObject.activeInHierarchy)
+                return candidate;
+
+            inactiveMatch = candidate;
+        }
+
+        return inactiveMatch;
+    }
+
+    private Transform[] FindTransforms(string objectName)
+    {
+        if (string.IsNullOrWhiteSpace(objectName))
+            return System.Array.Empty<Transform>();
+
+        Transform[] transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include);
+        var matches = new System.Collections.Generic.List<Transform>();
+        foreach (Transform candidate in transforms)
+        {
+            if (candidate != transform && candidate != target && candidate.name == objectName)
+                matches.Add(candidate);
+        }
+
+        return matches.ToArray();
+    }
+
+    private static Transform FindActiveTransform(Transform[] candidates)
+    {
+        if (candidates == null)
+            return null;
+
+        foreach (Transform candidate in candidates)
+        {
+            if (candidate != null && candidate.gameObject.activeInHierarchy)
+                return candidate;
+        }
+
+        return null;
+    }
+
+    internal void OnPoseSourceActivationChanged()
+    {
+        if (!initialized || poseSourceReattachScheduled)
+            return;
+
+        poseSourceReattachScheduled = true;
+        Invoke(nameof(AttachAfterPoseSourceActivation), 0f);
+    }
+}
+
+[DisallowMultipleComponent]
+internal sealed class HandheldPoseActivationRelay : MonoBehaviour
+{
+    private HandheldPoseAttachment attachment;
+
+    public void Initialize(HandheldPoseAttachment poseAttachment)
+    {
+        attachment = poseAttachment;
+    }
+
+    private void OnEnable()
+    {
+        if (attachment != null)
+            attachment.OnPoseSourceActivationChanged();
+    }
+
+    private void OnDisable()
+    {
+        if (attachment != null)
+            attachment.OnPoseSourceActivationChanged();
     }
 }

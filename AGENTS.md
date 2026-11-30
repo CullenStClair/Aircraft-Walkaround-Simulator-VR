@@ -30,7 +30,7 @@ for Boeing 737-800 exterior walkaround inspections.
 - Use the available Unity MCP tools for Editor interaction when appropriate, but not for tasks easily and safely completed by reading and manipulating project files directly.
 - Check compilation and Unity Console errors after changes.
 - Use Play mode for agentic testing as needed.
-- Identify any Play mode testing requiring the human developer.
+- Validate in Unity Editor/Play mode where feasible, and clearly identify untested behavior.
 - Do not claim unverified functionality works.
 
 ## Session workflow

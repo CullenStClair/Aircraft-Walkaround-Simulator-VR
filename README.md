@@ -1,10 +1,12 @@
-# Aircraft Walkaround Simulator
+# Aircraft Walkaround Simulator VR
 
 The Aircraft Walkaround Simulator is a Unity 6 PC VR training application for practicing the flow of an exterior preflight walkaround on a Boeing 737-800. It is designed as a cheaper, safer, guided, repeatable and customizable supplement to familiarization on a real airport apron, with an emphasis on spatial awareness, checklist flow, and progressive learning.
 
 > **CSI 4104 final project**
 >
-> This project was developed as the final project for the CSI 4104 Immersive Virtual Reality class.
+> This project was developed as the final project for the CSI 4104 Immersive Virtual Reality class.  
+> **The project is an educational prototype.**  
+> **Its checklist is intended to support familiarization and practice, not to replace approved aircraft documentation, operator procedures, or qualified instruction.**
 
 ## Features
 
@@ -31,8 +33,6 @@ The Aircraft Walkaround Simulator is a Unity 6 PC VR training application for pr
 2. Open [`Assets/Scenes/GameScene.unity`](Assets/Scenes/GameScene.unity).
 3. Run the scene with a compatible OpenXR headset or the XR Device Simulator.
 
-The current project is an educational prototype. Its checklist is intended to support familiarization and practice, not to replace approved aircraft documentation, operator procedures, or qualified instruction.
-
 ## Project documentation [for Agents]
 
 - [`AGENTS.md`](AGENTS.md) — primary instructions for AI agents.
@@ -51,7 +51,7 @@ The following third-party assets are used in this project.
 | [Flashlight](https://sketchfab.com/3d-models/flashlight-fc5a0e9799de4eda932f2714f63f8d0c) | “Flashlight” by Brandon Baldwin (`@Hepatitis_Bee`). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
 | [A Minimalist Airport Diorama](https://sketchfab.com/3d-models/a-minimalist-airport-diorama-5aba9366cbf54255bb17b7fef10d1ab1) | “A Minimalist Airport Diorama” by AGUNG.IHACKSTUFF (`@agung.ihackstuff`); adapted for this project. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
 
-The aircraft and airport diorama were adapted for this project.
+These assets remain subject to their original license requirements (refer to original source).
 
 ## Use of AI agents
 

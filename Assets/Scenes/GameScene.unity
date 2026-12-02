@@ -161,7 +161,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 216e264c03ed2314b9d2cd976b7b30c8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InspectionPoint
   item: {fileID: 11400000, guid: 8000000000000000000000000000002b, type: 2}
   targetRenderers:
@@ -210,7 +210,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 216e264c03ed2314b9d2cd976b7b30c8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InspectionPoint
   item: {fileID: 11400000, guid: 80000000000000000000000000000018, type: 2}
   targetRenderers:
@@ -263,7 +263,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 216e264c03ed2314b9d2cd976b7b30c8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InspectionPoint
   item: {fileID: 11400000, guid: 80000000000000000000000000000013, type: 2}
   targetRenderers:
@@ -357,7 +357,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 10, y: 1, z: 10}
+  m_LocalScale: {x: 100, y: 1, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -381,7 +381,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 10, y: 2.220446e-16, z: 10}
+  m_Size: {x: 100, y: 2.220446e-16, z: 100}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &102645731
 MonoBehaviour:
@@ -524,6 +524,38 @@ MonoBehaviour:
   - {fileID: 3793451856206739572}
   - {fileID: 3793451856206739566}
   - {fileID: 3793451856206739570}
+--- !u!1 &164523985
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 164523986}
+  m_Layer: 0
+  m_Name: Scenery
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &164523986
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 164523985}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.33843, y: 0, z: -5.6992}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 353689905}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &198099144
 GameObject:
   m_ObjectHideFlags: 0
@@ -881,6 +913,38 @@ MonoBehaviour:
   - {fileID: 3793451856206739670}
   targetTransforms:
   - {fileID: 3793451856206739669}
+--- !u!1 &353689904
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 353689905}
+  m_Layer: 0
+  m_Name: Airport
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &353689905
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353689904}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1062374099}
+  m_Father: {fileID: 164523986}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &358745148
 GameObject:
   m_ObjectHideFlags: 0
@@ -1325,7 +1389,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5a83ecc4f2ec4de0951d83c399dbacae, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InspectionHighlightController
   inspectionManager: {fileID: 523405544}
   highlightingEnabled: 1
@@ -1344,7 +1408,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9d3a1c7e5b2f4a608c1d9e7b3f5a2c84, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrainingSessionController
   inspectionManager: {fileID: 523405544}
   highlightController: {fileID: 523405545}
@@ -2562,6 +2626,68 @@ MonoBehaviour:
   - {fileID: 3793451856206739639}
   targetTransforms:
   - {fileID: 3793451856206739638}
+--- !u!1001 &1062374098
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 353689905}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 478.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 72
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.0022818826
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.99999744
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 179.739
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+      propertyPath: m_Name
+      value: airport-diorama
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+--- !u!4 &1062374099 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 293e2fcf50e4fe94b81a229b73d65a0d, type: 3}
+  m_PrefabInstance: {fileID: 1062374098}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1110227232
 GameObject:
   m_ObjectHideFlags: 0
@@ -3064,7 +3190,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f49c21c7b459f494abda56494e865998, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnvironmentLightingController
   mainDirectionalLight: {fileID: 410087040}
   nightModeEnabled: 0
@@ -3270,7 +3396,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1123bb061de656b48bb8f64b8823de37, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandheldFlashlight
   flashlightModel: {fileID: 919132149155446097, guid: dfdbbd9374032f44492b37a19e8873d7, type: 3}
   rightHandName: Right Hand
@@ -3291,6 +3417,7 @@ MonoBehaviour:
   beamInnerSpotAngle: 0.65
   beamShadows: 0
   featureEnabled: 0
+  beamEnabled: 0
   toggleBinding: <XRController>{RightHand}/{SecondaryButton}
   keyboardToggleBinding: <Keyboard>/f
 --- !u!1 &1689003897
@@ -5388,3 +5515,4 @@ SceneRoots:
   - {fileID: 1747862174}
   - {fileID: 1491359224}
   - {fileID: 1616361642}
+  - {fileID: 164523986}

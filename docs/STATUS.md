@@ -2,7 +2,7 @@
 
 ## 1. Current milestone
 
-The next implementation milestone is **scenery improvement**.
+The next implementation milestone is **optional environmental sound**.
 
 - Validate menu and clipboard controls with physical controller rays, hands, and the XR Device Simulator.
 - Refine menu placement, readability, and summary presentation based on headset testing.

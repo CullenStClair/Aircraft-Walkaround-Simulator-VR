@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Keeps a flashlight prop aligned with the active right-hand tracking or
@@ -33,17 +33,21 @@ public sealed class HandheldFlashlight : MonoBehaviour
     [SerializeField] private LightShadows beamShadows = LightShadows.None;
 
     [Header("State and input")]
-    [SerializeField] private bool flashlightEnabled;
+    [FormerlySerializedAs("flashlightEnabled")]
+    [SerializeField] private bool featureEnabled;
+    [SerializeField] private bool beamEnabled;
     [SerializeField] private string toggleBinding = "<XRController>{RightHand}/{SecondaryButton}";
     [SerializeField] private string keyboardToggleBinding = "<Keyboard>/f";
 
     private Transform rightController;
-    private bool rightControllerVisualConfigured;
+    private readonly ControllerVisualOpacity rightControllerVisualOpacity = new();
     private GameObject modelRoot;
     private Light beamLight;
     private InputAction toggleAction;
+    private bool presentationVisible = true;
 
-    public bool IsFlashlightEnabled => flashlightEnabled;
+    public bool IsFeatureEnabled => featureEnabled;
+    public bool IsBeamEnabled => beamEnabled;
     public event Action<bool> EnabledChanged;
 
     private void Awake()
@@ -54,7 +58,7 @@ public sealed class HandheldFlashlight : MonoBehaviour
         CreateModel();
         CreateBeamLight();
         CreateToggleAction();
-        ApplyEnabledState();
+        ApplyFeatureState();
     }
 
     private void Start()
@@ -72,24 +76,55 @@ public sealed class HandheldFlashlight : MonoBehaviour
         toggleAction.Dispose();
     }
 
-    public void SetFlashlightEnabled(bool enabled)
+    public void SetFeatureEnabled(bool enabled)
     {
-        if (flashlightEnabled == enabled)
+        if (featureEnabled == enabled)
             return;
 
-        flashlightEnabled = enabled;
-        ApplyEnabledState();
-        EnabledChanged?.Invoke(flashlightEnabled);
+        featureEnabled = enabled;
+        ApplyFeatureState();
+        EnabledChanged?.Invoke(featureEnabled);
     }
 
-    public void ToggleFlashlight()
+    public void SetBeamEnabled(bool enabled)
     {
-        SetFlashlightEnabled(!flashlightEnabled);
+        if (beamEnabled == enabled)
+            return;
+
+        beamEnabled = enabled;
+        ApplyBeamState();
+    }
+
+    public void ToggleBeam()
+    {
+        SetBeamEnabled(!beamEnabled);
+    }
+
+    public void SetPresentationVisible(bool visible)
+    {
+        presentationVisible = visible;
+        SetRightControllerVisualOpacity(presentationVisible && featureEnabled ? rightControllerOpacity : 1f);
+
+        if (modelRoot != null)
+            modelRoot.SetActive(presentationVisible && featureEnabled);
+
+        if (beamLight != null)
+            beamLight.gameObject.SetActive(presentationVisible && featureEnabled);
+
+        if (toggleAction != null)
+        {
+            if (presentationVisible && featureEnabled)
+                toggleAction.Enable();
+            else
+                toggleAction.Disable();
+        }
+
+        ApplyBeamState();
     }
 
     private void OnTogglePerformed(InputAction.CallbackContext context)
     {
-        ToggleFlashlight();
+        ToggleBeam();
     }
 
     private void CreateToggleAction()
@@ -160,10 +195,31 @@ public sealed class HandheldFlashlight : MonoBehaviour
         beamLight.renderMode = LightRenderMode.Auto;
     }
 
-    private void ApplyEnabledState()
+    private void ApplyFeatureState()
+    {
+        SetRightControllerVisualOpacity(presentationVisible && featureEnabled ? rightControllerOpacity : 1f);
+
+        if (modelRoot != null)
+            modelRoot.SetActive(presentationVisible && featureEnabled);
+
+        if (beamLight != null)
+            beamLight.gameObject.SetActive(presentationVisible && featureEnabled);
+
+        if (toggleAction != null)
+        {
+            if (presentationVisible && featureEnabled)
+                toggleAction.Enable();
+            else
+                toggleAction.Disable();
+        }
+
+        ApplyBeamState();
+    }
+
+    private void ApplyBeamState()
     {
         if (beamLight != null)
-            beamLight.enabled = flashlightEnabled;
+            beamLight.enabled = featureEnabled && beamEnabled && beamLight.gameObject.activeSelf;
     }
 
     private void CreatePoseAttachment()
@@ -181,42 +237,13 @@ public sealed class HandheldFlashlight : MonoBehaviour
 
     private void ConfigureRightControllerVisual()
     {
-        if (rightControllerVisualConfigured || rightController == null)
-            return;
+        rightControllerVisualOpacity.SetController(rightController);
+    }
 
-        rightControllerVisualConfigured = true;
-        if (rightControllerOpacity >= 1f)
-            return;
-
-        foreach (Renderer renderer in rightController.GetComponentsInChildren<Renderer>(true))
-        {
-            if (renderer is LineRenderer)
-                continue;
-
-            Material[] materials = renderer.materials;
-            foreach (Material material in materials)
-            {
-                if (material == null || !material.HasProperty("_Surface") || !material.HasProperty("_BaseColor"))
-                    continue;
-
-                material.SetFloat("_Surface", 1f);
-                material.SetFloat("_Blend", 0f);
-                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-                material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-                material.SetFloat("_ZWrite", 0f);
-                material.SetFloat("_AlphaToMask", 0f);
-                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                material.DisableKeyword("_SURFACE_TYPE_OPAQUE");
-                material.SetShaderPassEnabled("ShadowCaster", false);
-                material.renderQueue = (int)RenderQueue.Transparent;
-
-                Color color = material.GetColor("_BaseColor");
-                color.a = rightControllerOpacity;
-                material.SetColor("_BaseColor", color);
-            }
-        }
+    private void SetRightControllerVisualOpacity(float opacity)
+    {
+        ConfigureRightControllerVisual();
+        rightControllerVisualOpacity.SetOpacity(opacity);
     }
 
     private Transform FindTransform(string objectName)

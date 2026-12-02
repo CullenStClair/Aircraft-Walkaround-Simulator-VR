@@ -116,25 +116,25 @@ Training progression should be implemented through configurable assistance setti
 
 Suggested presets:
 
-| Feature | Guided | Practice | Independent |
+| Feature | Guided | Independent | Custom |
 | --- | --- | --- | --- |
 | Checklist | Available | Available | Available |
-| Aircraft highlighting | Enabled | Optional | Disabled |
-| Lighting | Daytime | Configurable | Configurable |
-| Environmental audio | Minimal | Configurable | Realistic |
+| Aircraft highlighting | Enabled | Disabled | User-configurable |
+| Lighting | Daytime | Daytime | User-configurable |
+| Environmental audio | Minimal | Realistic | User-configurable |
 | Completion confirmation | Clipboard | Clipboard | Clipboard |
 
 ### Guided mode
 
 Introduces the aircraft and inspection sequence through visible checklist assistance, helping trainees learn what to inspect.
 
-### Practice mode
-
-Allows trainees to gradually disable assistance, select environmental conditions, and become more familiar with the walkaround procedure.
-
 ### Independent mode
 
 Provides a realistic experience with minimal guidance. The trainee relies primarily on the checklist and their familiarity with the aircraft.
+
+### Custom configuration
+
+Allows trainees to change assistance and environmental settings directly. Custom is a runtime configuration state rather than a stored preset asset.
 
 All modes use the same inspection data, progress tracking, and confirmation system.
 
@@ -326,7 +326,7 @@ Ground route guidance and navigation arrows are shelved indefinitely and have no
 ### Phase 7 — Menus and training modes
 
 - Implement a main menu and training configuration interface.
-- Introduce guided, practice, and independent presets.
+- Introduce guided and independent presets with a custom runtime configuration state.
 - Allow customization of assistance and environmental conditions.
 - Support starting, resetting, and ending training sessions.
 - Provide a simple checklist completion summary.

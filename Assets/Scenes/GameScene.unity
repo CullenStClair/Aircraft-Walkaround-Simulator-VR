@@ -161,7 +161,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 216e264c03ed2314b9d2cd976b7b30c8, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::InspectionPoint
   item: {fileID: 11400000, guid: 8000000000000000000000000000002b, type: 2}
   targetRenderers:
@@ -210,7 +210,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 216e264c03ed2314b9d2cd976b7b30c8, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::InspectionPoint
   item: {fileID: 11400000, guid: 80000000000000000000000000000018, type: 2}
   targetRenderers:
@@ -263,7 +263,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 216e264c03ed2314b9d2cd976b7b30c8, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::InspectionPoint
   item: {fileID: 11400000, guid: 80000000000000000000000000000013, type: 2}
   targetRenderers:
@@ -1217,6 +1217,7 @@ GameObject:
   - component: {fileID: 523405543}
   - component: {fileID: 523405544}
   - component: {fileID: 523405545}
+  - component: {fileID: 523405546}
   m_Layer: 0
   m_Name: InspectionManager
   m_TagString: Untagged
@@ -1313,6 +1314,7 @@ MonoBehaviour:
   - {fileID: 987300343}
   - {fileID: 1400352029}
   - {fileID: 198099145}
+  startOnAwake: 0
 --- !u!114 &523405545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1323,7 +1325,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5a83ecc4f2ec4de0951d83c399dbacae, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::InspectionHighlightController
   inspectionManager: {fileID: 523405544}
   highlightingEnabled: 1
@@ -1332,6 +1334,26 @@ MonoBehaviour:
   outlineColor: {r: 1, g: 0.72, b: 0.05, a: 1}
   pulseSpeed: 5
   pulseAmount: 0.35
+--- !u!114 &523405546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 523405542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d3a1c7e5b2f4a608c1d9e7b3f5a2c84, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TrainingSessionController
+  inspectionManager: {fileID: 523405544}
+  highlightController: {fileID: 523405545}
+  flashlight: {fileID: 0}
+  lightingController: {fileID: 0}
+  checklistCanvas: {fileID: 862562321}
+  locomotionBehaviours: []
+  presetDefinitions: []
+  defaultPreset: 0
 --- !u!1 &531476592
 GameObject:
   m_ObjectHideFlags: 0
@@ -2022,6 +2044,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChecklistUI
   inspectionManager: {fileID: 523405544}
   highlightController: {fileID: 0}
+  trainingSessionController: {fileID: 0}
 --- !u!114 &862562328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3267,7 +3290,7 @@ MonoBehaviour:
   beamSpotAngle: 28
   beamInnerSpotAngle: 0.65
   beamShadows: 0
-  flashlightEnabled: 0
+  featureEnabled: 0
   toggleBinding: <XRController>{RightHand}/{SecondaryButton}
   keyboardToggleBinding: <Keyboard>/f
 --- !u!1 &1689003897

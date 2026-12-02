@@ -5,6 +5,7 @@ using UnityEngine;
 public class InspectionManager : MonoBehaviour
 {
     [SerializeField] private InspectionPoint[] inspectionPoints;
+    [SerializeField] private bool startOnAwake = true;
 
     private readonly List<InspectionPoint> orderedPoints = new();
     private readonly List<InspectionSection> orderedSections = new();
@@ -16,19 +17,23 @@ public class InspectionManager : MonoBehaviour
     public int TotalCount => orderedPoints.Count;
     public int CompletedSectionCount { get; private set; }
     public int TotalSectionCount => orderedSections.Count;
+    public bool IsSessionActive { get; private set; }
 
     public event Action<int, int> ProgressChanged;
     public event Action<InspectionPoint> ActiveItemChanged;
     public event Action SessionStarted;
     public event Action SessionCompleted;
+    public event Action SessionEnded;
 
     private void Start()
     {
-        StartSession();
+        if (startOnAwake)
+            StartSession();
     }
 
     public void StartSession()
     {
+        IsSessionActive = true;
         completedPoints.Clear();
         orderedPoints.Clear();
 
@@ -57,9 +62,18 @@ public class InspectionManager : MonoBehaviour
         StartSession();
     }
 
+    public void EndSession()
+    {
+        if (!IsSessionActive)
+            return;
+
+        IsSessionActive = false;
+        SessionEnded?.Invoke();
+    }
+
     public bool ConfirmInspection(InspectionItem item)
     {
-        if (item == null)
+        if (!IsSessionActive || item == null)
             return false;
 
         foreach (InspectionPoint point in orderedPoints)

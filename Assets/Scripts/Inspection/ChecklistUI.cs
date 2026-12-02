@@ -6,6 +6,7 @@ public class ChecklistUI : MonoBehaviour
 {
     [SerializeField] private InspectionManager inspectionManager;
     [SerializeField] private InspectionHighlightController highlightController;
+    [SerializeField] private TrainingSessionController trainingSessionController;
 
     private TextMeshProUGUI progressText;
     private TextMeshProUGUI currentSectionProgressText;
@@ -18,6 +19,7 @@ public class ChecklistUI : MonoBehaviour
     private Button highlightButton;
     private TextMeshProUGUI highlightButtonText;
     private RectTransform highlightButtonTransform;
+    private Button optionsButton;
     private InspectionPoint activePoint;
     private InspectionSection displayedSection;
 
@@ -31,6 +33,8 @@ public class ChecklistUI : MonoBehaviour
             inspectionManager = FindAnyObjectByType<InspectionManager>();
         if (highlightController == null)
             highlightController = FindAnyObjectByType<InspectionHighlightController>();
+        if (trainingSessionController == null)
+            trainingSessionController = FindAnyObjectByType<TrainingSessionController>();
 
         BuildUI();
     }
@@ -44,6 +48,10 @@ public class ChecklistUI : MonoBehaviour
         }
         if (highlightController != null)
             highlightController.EnabledChanged += OnHighlightingEnabledChanged;
+        if (trainingSessionController != null)
+            trainingSessionController.StateChanged += OnTrainingStateChanged;
+
+        RefreshUI();
     }
 
     private void Start()
@@ -60,6 +68,8 @@ public class ChecklistUI : MonoBehaviour
         }
         if (highlightController != null)
             highlightController.EnabledChanged -= OnHighlightingEnabledChanged;
+        if (trainingSessionController != null)
+            trainingSessionController.StateChanged -= OnTrainingStateChanged;
     }
 
     private void OnProgressChanged(int completed, int total)
@@ -75,6 +85,17 @@ public class ChecklistUI : MonoBehaviour
     private void OnHighlightingEnabledChanged(bool enabled)
     {
         RefreshUI();
+    }
+
+    private void OnTrainingStateChanged(TrainingSessionState newState)
+    {
+        RefreshUI();
+    }
+
+    private void OpenTrainingOptions()
+    {
+        if (trainingSessionController != null)
+            trainingSessionController.OpenOptions();
     }
 
     private void ConfirmActiveItem()
@@ -99,6 +120,25 @@ public class ChecklistUI : MonoBehaviour
         if (inspectionManager == null || progressText == null)
             return;
 
+        bool sessionActive = inspectionManager.IsSessionActive;
+        if (!sessionActive)
+        {
+            progressText.text = "Training session not started";
+            currentSectionProgressText.text = string.Empty;
+            sectionHeadingText.text = "Training options";
+            itemTitleText.text = "Start a training session";
+            descriptionText.text = "Choose a preset and start training from the configuration menu.";
+            descriptionText.color = Color.white;
+            descriptionText.fontStyle = FontStyles.Normal;
+            confirmButtonText.text = "Unavailable";
+            confirmButton.interactable = false;
+            if (highlightButton != null)
+                highlightButton.gameObject.SetActive(false);
+            if (optionsButton != null)
+                optionsButton.gameObject.SetActive(false);
+            return;
+        }
+
         activePoint = inspectionManager.ActivePoint;
         if (activePoint != null && activePoint.Item != null && activePoint.Item.section != null)
             displayedSection = activePoint.Item.section;
@@ -118,6 +158,8 @@ public class ChecklistUI : MonoBehaviour
             highlightButton.interactable = canHighlight;
         }
         SetActionButtonLayout(canHighlight);
+        if (optionsButton != null)
+            optionsButton.gameObject.SetActive(trainingSessionController != null);
 
         if (activePoint == null)
         {
@@ -172,7 +214,7 @@ public class ChecklistUI : MonoBehaviour
         Image panelImage = root.gameObject.AddComponent<Image>();
         panelImage.color = panelColor;
 
-        progressText = CreateText("Progress", root, new Vector2(0.08f, 0.87f), new Vector2(0.92f, 0.93f), 24, FontStyles.Normal, Color.white);
+        progressText = CreateText("Progress", root, new Vector2(0.08f, 0.87f), new Vector2(0.76f, 0.93f), 24, FontStyles.Normal, Color.white);
         currentSectionProgressText = CreateText("CurrentSectionProgress", root, new Vector2(0.08f, 0.80f), new Vector2(0.92f, 0.86f), 22, FontStyles.Normal, Color.white);
         sectionHeadingText = CreateText("SectionHeading", root, new Vector2(0.08f, 0.73f), new Vector2(0.92f, 0.79f), 24, FontStyles.Bold, accentColor);
         itemTitleText = CreateText("ItemTitle", root, new Vector2(0.08f, 0.43f), new Vector2(0.92f, 0.71f), 36, FontStyles.Bold, Color.white);
@@ -209,6 +251,20 @@ public class ChecklistUI : MonoBehaviour
             highlightButtonText.text = "Highlight target";
             ConfigureAutoSizing(highlightButtonText, 10f, 18f);
             highlightButton.gameObject.SetActive(false);
+        }
+
+        if (trainingSessionController != null)
+        {
+            RectTransform optionsButtonTransform = CreateRectTransform("OptionsButton", root, new Vector2(0.78f, 0.865f), new Vector2(0.92f, 0.945f));
+            Image optionsImage = optionsButtonTransform.gameObject.AddComponent<Image>();
+            optionsImage.color = new Color(0.1f, 0.35f, 0.58f, 1f);
+            optionsButton = optionsButtonTransform.gameObject.AddComponent<Button>();
+            optionsButton.targetGraphic = optionsImage;
+            optionsButton.onClick.AddListener(OpenTrainingOptions);
+            TextMeshProUGUI optionsText = CreateText("ButtonLabel", optionsButtonTransform, Vector2.zero, Vector2.one, 18, FontStyles.Bold, Color.white);
+            optionsText.alignment = TextAlignmentOptions.Center;
+            optionsText.text = "Options";
+            ConfigureAutoSizing(optionsText, 10f, 18f);
         }
     }
 
@@ -251,4 +307,5 @@ public class ChecklistUI : MonoBehaviour
         text.raycastTarget = false;
         return text;
     }
+
 }

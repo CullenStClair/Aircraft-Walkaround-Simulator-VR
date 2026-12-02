@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 [RequireComponent(typeof(RectTransform))]
@@ -28,18 +27,25 @@ public class HandheldClipboard : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float leftControllerOpacity = 0.15f;
 
     private Transform leftController;
-    private bool leftControllerVisualConfigured;
+    private readonly ControllerVisualOpacity leftControllerVisualOpacity = new();
+    private bool presentationVisible = true;
 
     private void Start()
     {
         leftController = FindTransform(leftControllerName);
+        ConfigureLeftControllerVisual();
 
         transform.localScale = Vector3.one;
 
         ConfigureCanvas();
         AttachModel();
-        ConfigureLeftControllerVisual();
         CreatePoseAttachment();
+    }
+
+    public void SetPresentationVisible(bool visible)
+    {
+        presentationVisible = visible;
+        ConfigureLeftControllerVisual();
     }
 
     private Transform FindTransform(string objectName)
@@ -95,43 +101,8 @@ public class HandheldClipboard : MonoBehaviour
 
     private void ConfigureLeftControllerVisual()
     {
-        if (leftControllerVisualConfigured || leftController == null)
-            return;
-
-        leftControllerVisualConfigured = true;
-        if (leftControllerOpacity >= 1f)
-            return;
-
-        Renderer[] renderers = leftController.GetComponentsInChildren<Renderer>(true);
-        foreach (Renderer renderer in renderers)
-        {
-            if (renderer is LineRenderer)
-                continue;
-
-            Material[] materials = renderer.materials;
-            foreach (Material material in materials)
-            {
-                if (material == null || !material.HasProperty("_Surface") || !material.HasProperty("_BaseColor"))
-                    continue;
-
-                material.SetFloat("_Surface", 1f);
-                material.SetFloat("_Blend", 0f);
-                material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-                material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-                material.SetFloat("_ZWrite", 0f);
-                material.SetFloat("_AlphaToMask", 0f);
-                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                material.DisableKeyword("_SURFACE_TYPE_OPAQUE");
-                material.SetShaderPassEnabled("ShadowCaster", false);
-                material.renderQueue = (int)RenderQueue.Transparent;
-
-                Color color = material.GetColor("_BaseColor");
-                color.a = leftControllerOpacity;
-                material.SetColor("_BaseColor", color);
-            }
-        }
+        leftControllerVisualOpacity.SetController(leftController);
+        leftControllerVisualOpacity.SetOpacity(presentationVisible ? leftControllerOpacity : 1f);
     }
 
     private void FitModelToPhysicalSize(GameObject model)

@@ -1,6 +1,6 @@
 # Aircraft Walkaround Simulator
 
-The Aircraft Walkaround Simulator is a Unity 6 PC VR training application for practicing the flow of an exterior preflight walkaround on a Boeing 737-800. It is designed as a safer, repeatable supplement to familiarization on a real airport apron, with an emphasis on spatial awareness, checklist flow, and progressive learning.
+The Aircraft Walkaround Simulator is a Unity 6 PC VR training application for practicing the flow of an exterior preflight walkaround on a Boeing 737-800. It is designed as a cheaper, safer, guided, repeatable and customizable supplement to familiarization on a real airport apron, with an emphasis on spatial awareness, checklist flow, and progressive learning.
 
 > **CSI 4104 final project**
 >
@@ -33,8 +33,9 @@ The Aircraft Walkaround Simulator is a Unity 6 PC VR training application for pr
 
 The current project is an educational prototype. Its checklist is intended to support familiarization and practice, not to replace approved aircraft documentation, operator procedures, or qualified instruction.
 
-## Project documentationa [for Agents]
+## Project documentation [for Agents]
 
+- [`AGENTS.md`](AGENTS.md) — primary instructions for AI agents.
 - [`docs/PROJECT.md`](docs/PROJECT.md) — project vision, architecture, design decisions, and roadmap.
 - [`docs/STATUS.md`](docs/STATUS.md) — current implementation status, verification notes, and handoff information.
 
@@ -51,3 +52,7 @@ The following third-party assets are used in this project.
 | [A Minimalist Airport Diorama](https://sketchfab.com/3d-models/a-minimalist-airport-diorama-5aba9366cbf54255bb17b7fef10d1ab1) | “A Minimalist Airport Diorama” by AGUNG.IHACKSTUFF (`@agung.ihackstuff`); adapted for this project. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
 
 The aircraft and airport diorama were adapted for this project.
+
+## Use of AI agents
+
+AI agents were used as an assistance tool during development, including for planning, implementation support, documentation, and debugging. Their use was permitted for this project. Working with AI agents also served as an opportunity to learn about agentic development workflows and the use of the Model Context Protocol (MCP).
